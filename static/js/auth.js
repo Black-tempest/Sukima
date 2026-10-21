@@ -10,6 +10,8 @@ function switchTab(type) {
     document.getElementById('auth-error').classList.add('hidden');
     document.getElementById('register-step-1').classList.remove('hidden');
     document.getElementById('register-step-2').classList.add('hidden');
+    document.getElementById('register-step-3').classList.add('hidden');
+    document.getElementById('google-section').classList.remove('hidden');
 
     if (type === 'login') {
         tabLogin.classList.add('active');
@@ -34,7 +36,7 @@ function togglePassword(btn) {
 
 async function handleAuth(event, type) {
     event.preventDefault();
-    if (type === 'register') return; // Le register est géré par requestOTP()
+    if (type === 'register') return;
 
     const btn = event.target.querySelector('.btn-primary');
     const originalHTML = btn.innerHTML;
@@ -78,7 +80,6 @@ async function handleAuth(event, type) {
     }
 }
 
-// ÉTAPE 1 : Demander le code OTP
 async function requestOTP() {
     const email = document.getElementById('reg-email').value.trim();
     const phone = document.getElementById('reg-phone').value.trim();
@@ -90,16 +91,11 @@ async function requestOTP() {
         showToast("Remplis tous les champs", "error");
         return;
     }
-    if (age < 13) {
-        showToast("Tu dois avoir au moins 13 ans", "error");
-        return;
-    }
 
     errorDiv.classList.add('hidden');
     showToast("Génération du code en cours...", "info");
 
     try {
-        // On demande le code pour l'email
         const res = await fetch('/api/auth/request-code', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -112,9 +108,8 @@ async function requestOTP() {
             document.getElementById('otp-contact-display').textContent = email;
             document.getElementById('register-step-1').classList.add('hidden');
             document.getElementById('register-step-2').classList.remove('hidden');
-            
-            // SIMULATION : On affiche le code dans un toast pour que tu le voies !
-            showToast(`CODE DE TEST : ${data.debug_code}`, "success");
+            document.getElementById('google-section').classList.add('hidden');
+            showToast("Code envoyé par email !", "success");
         } else {
             showToast(data.error, "error");
         }
@@ -123,7 +118,6 @@ async function requestOTP() {
     }
 }
 
-// ÉTAPE 2 : Vérifier le code et créer le compte
 async function verifyAndRegister() {
     const otp = document.getElementById('reg-otp').value.trim();
     const errorDiv = document.getElementById('auth-error');
@@ -157,14 +151,39 @@ async function verifyAndRegister() {
             return;
         }
 
-        showToast("Compte créé avec succès !", "success");
         localStorage.setItem('sukima_token', data.token);
         localStorage.setItem('sukima_user', JSON.stringify(data.user));
-        setTimeout(() => window.location.href = '/feed', 800);
+        
+        // Passage à l'étape 3 (Telegram)
+        document.getElementById('register-step-2').classList.add('hidden');
+        document.getElementById('register-step-3').classList.remove('hidden');
+        document.getElementById('auth-tabs').classList.add('hidden');
 
     } catch (e) {
         errorDiv.textContent = 'Erreur réseau';
         errorDiv.classList.remove('hidden');
+    }
+}
+
+async function linkTelegram() {
+    try {
+        const res = await fetch('/api/auth/telegram-link', {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + localStorage.getItem('sukima_token')
+            }
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+            window.open(data.url, '_blank');
+            showToast("Suis les instructions sur Telegram, puis reviens ici.", "info");
+        } else {
+            showToast(data.error, "error");
+        }
+    } catch (e) {
+        showToast("Erreur réseau", "error");
     }
 }
 
