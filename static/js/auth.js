@@ -1,3 +1,5 @@
+let currentVerifId = null;
+
 function switchTab(type) {
     const tabLogin = document.getElementById('tab-login');
     const tabRegister = document.getElementById('tab-register');
@@ -6,6 +8,8 @@ function switchTab(type) {
     const indicator = document.getElementById('tab-indicator');
 
     document.getElementById('auth-error').classList.add('hidden');
+    document.getElementById('register-step-1').classList.remove('hidden');
+    document.getElementById('register-step-2').classList.add('hidden');
 
     if (type === 'login') {
         tabLogin.classList.add('active');
@@ -24,54 +28,36 @@ function switchTab(type) {
 
 function togglePassword(btn) {
     const input = btn.parentElement.querySelector('input');
-    if (input.type === 'password') {
-        input.type = 'text';
-        btn.style.opacity = '1';
-    } else {
-        input.type = 'password';
-        btn.style.opacity = '0.5';
-    }
+    input.type = input.type === 'password' ? 'text' : 'password';
+    btn.style.opacity = input.type === 'text' ? '1' : '0.5';
 }
 
 async function handleAuth(event, type) {
     event.preventDefault();
+    if (type === 'register') return; // Le register est géré par requestOTP()
+
     const btn = event.target.querySelector('.btn-primary');
     const originalHTML = btn.innerHTML;
     const errorDiv = document.getElementById('auth-error');
     
     errorDiv.classList.add('hidden');
-    btn.innerHTML = `<svg class="spinner" viewBox="0 0 50 50" style="width:20px;height:20px;animation:rotate 1s linear infinite;"><circle cx="25" cy="25" r="20" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="80, 200" stroke-linecap="round"></circle></svg>`;
+    btn.innerHTML = `<span class="spinner">...</span>`;
     btn.disabled = true;
 
     try {
-        let endpoint, body;
-
-        if (type === 'login') {
-            endpoint = '/api/auth/login';
-            body = {
-                username: document.getElementById('login-id').value.trim(),
-                password: document.getElementById('login-password').value
-            };
-        } else {
-            endpoint = '/api/auth/register';
-            body = {
-                username: document.getElementById('reg-username').value.trim().toLowerCase(),
-                email: document.getElementById('reg-email').value.trim().toLowerCase(),
-                display_name: document.getElementById('reg-display').value.trim(),
-                password: document.getElementById('reg-password').value
-            };
-        }
-
-        const res = await fetch(endpoint, {
+        const res = await fetch('/api/auth/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
+            body: JSON.stringify({
+                username: document.getElementById('login-id').value.trim(),
+                password: document.getElementById('login-password').value
+            })
         });
         
         const data = await res.json();
 
         if (!data.ok) {
-            errorDiv.textContent = data.error || 'Une erreur est survenue';
+            errorDiv.textContent = data.error || 'Erreur';
             errorDiv.classList.remove('hidden');
             btn.innerHTML = originalHTML;
             btn.disabled = false;
@@ -80,29 +66,112 @@ async function handleAuth(event, type) {
 
         btn.style.background = '#10b981'; 
         btn.innerHTML = `✓ Succès`;
-        
-        Sukima.saveAuth(data.token, data.user);
-        
-        setTimeout(() => {
-            window.location.href = '/feed';
-        }, 800);
+        localStorage.setItem('sukima_token', data.token);
+        localStorage.setItem('sukima_user', JSON.stringify(data.user));
+        setTimeout(() => window.location.href = '/feed', 800);
 
     } catch (e) {
-        errorDiv.textContent = 'Erreur réseau. Vérifie ta connexion.';
+        errorDiv.textContent = 'Erreur réseau';
         errorDiv.classList.remove('hidden');
         btn.innerHTML = originalHTML;
         btn.disabled = false;
     }
 }
 
-const style = document.createElement('style');
-style.innerHTML = `@keyframes rotate { 100% { transform: rotate(360deg); } }`;
-document.head.appendChild(style);
+// ÉTAPE 1 : Demander le code OTP
+async function requestOTP() {
+    const email = document.getElementById('reg-email').value.trim();
+    const phone = document.getElementById('reg-phone').value.trim();
+    const age = document.getElementById('reg-age').value;
+    const pwd = document.getElementById('reg-password').value;
+    const errorDiv = document.getElementById('auth-error');
 
+    if (!email || !phone || !age || !pwd) {
+        showToast("Remplis tous les champs", "error");
+        return;
+    }
+    if (age < 13) {
+        showToast("Tu dois avoir au moins 13 ans", "error");
+        return;
+    }
+
+    errorDiv.classList.add('hidden');
+    showToast("Génération du code en cours...", "info");
+
+    try {
+        // On demande le code pour l'email
+        const res = await fetch('/api/auth/request-code', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contact: email })
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+            currentVerifId = data.verif_id;
+            document.getElementById('otp-contact-display').textContent = email;
+            document.getElementById('register-step-1').classList.add('hidden');
+            document.getElementById('register-step-2').classList.remove('hidden');
+            
+            // SIMULATION : On affiche le code dans un toast pour que tu le voies !
+            showToast(`CODE DE TEST : ${data.debug_code}`, "success");
+        } else {
+            showToast(data.error, "error");
+        }
+    } catch (e) {
+        showToast("Erreur réseau", "error");
+    }
+}
+
+// ÉTAPE 2 : Vérifier le code et créer le compte
+async function verifyAndRegister() {
+    const otp = document.getElementById('reg-otp').value.trim();
+    const errorDiv = document.getElementById('auth-error');
+    errorDiv.classList.add('hidden');
+
+    if (!otp) {
+        showToast("Entre le code reçu", "error");
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                username: document.getElementById('reg-username').value.trim().toLowerCase(),
+                email: document.getElementById('reg-email').value.trim().toLowerCase(),
+                phone: document.getElementById('reg-phone').value.trim(),
+                age: parseInt(document.getElementById('reg-age').value),
+                display_name: document.getElementById('reg-display').value.trim(),
+                password: document.getElementById('reg-password').value,
+                verif_id: currentVerifId,
+                otp_code: otp
+            })
+        });
+        const data = await res.json();
+
+        if (!data.ok) {
+            errorDiv.textContent = data.error || 'Erreur';
+            errorDiv.classList.remove('hidden');
+            return;
+        }
+
+        showToast("Compte créé avec succès !", "success");
+        localStorage.setItem('sukima_token', data.token);
+        localStorage.setItem('sukima_user', JSON.stringify(data.user));
+        setTimeout(() => window.location.href = '/feed', 800);
+
+    } catch (e) {
+        errorDiv.textContent = 'Erreur réseau';
+        errorDiv.classList.remove('hidden');
+    }
+}
+
+// Redirection si déjà connecté
 document.addEventListener('DOMContentLoaded', () => {
-    if (window.location.pathname === '/register') {
-        switchTab('register');
-    } else {
-        switchTab('login');
+    const token = localStorage.getItem('sukima_token');
+    if (token && (window.location.pathname === '/login' || window.location.pathname === '/register' || window.location.pathname === '/')) {
+        window.location.href = '/feed';
     }
 });
