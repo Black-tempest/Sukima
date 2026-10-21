@@ -2,7 +2,7 @@ import time
 import os
 import secrets
 from flask import Blueprint, request, jsonify
-from database import get_user_by_login, get_user_by_username, get_user_by_email, create_user, create_session, delete_expired_sessions, get_user_by_id, save_verification, get_verification, delete_verification
+from database import get_user_by_login, get_user_by_username, get_user_by_email, get_user_by_phone, create_user, create_session, delete_expired_sessions, get_user_by_id, save_verification, get_verification, delete_verification
 from utils import hash_password, verify_password, generate_token, is_valid_username, is_valid_email, is_valid_password, safe_username, log
 from mailer import send_verification_code
 
@@ -25,21 +25,28 @@ def get_current_user():
 def route_request_code():
     try:
         data = request.get_json(force=True) or {}
-        contact = str(data.get("contact", "")).strip().lower()
+        contact = str(data.get("contact", "")).strip()
+        method = str(data.get("method", "email")).strip()
         
         if not contact:
-            return jsonify({"ok": False, "error": "Email requis"}), 400
+            return jsonify({"ok": False, "error": "Contact requis"}), 400
 
         code = generate_otp()
         verif_id = generate_token()
         
         save_verification(verif_id, contact, code)
         
-        success = send_verification_code(contact, code)
-        if not success:
-             return jsonify({"ok": False, "error": "Erreur lors de l'envoi de l'email"}), 500
+        if method == "email":
+            success = send_verification_code(contact, code)
+            if not success:
+                return jsonify({"ok": False, "error": "Erreur d'envoi de l'email"}), 500
+            return jsonify({"ok": True, "verif_id": verif_id})
+        else:
+            # Mode Téléphone : On renvoie le lien Telegram pour que l'utilisateur reçoive le code
+            bot_name = os.environ.get("TELEGRAM_BOT_NAME", "SukimaBot")
+            tg_url = f"https://t.me/{bot_name}?start={verif_id}"
+            return jsonify({"ok": True, "verif_id": verif_id, "tg_url": tg_url})
 
-        return jsonify({"ok": True, "verif_id": verif_id})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 500
 
@@ -48,20 +55,28 @@ def route_register():
     try:
         data = request.get_json(force=True) or {}
         username = safe_username(data.get("username"))
-        email = str(data.get("email", "")).strip().lower()
-        phone = str(data.get("phone", "")).strip()
+        contact = str(data.get("contact", "")).strip()
+        method = str(data.get("method", "email")).strip()
+        
         age = int(data.get("age", 0))
         password = str(data.get("password", ""))
         display_name = str(data.get("display_name", "")).strip() or username
         verif_id = data.get("verif_id")
         otp_code = data.get("otp_code")
 
+        email = contact.lower() if method == "email" else None
+        phone = contact if method == "phone" else None
+
         if not is_valid_username(username): return jsonify({"ok": False, "error": "Nom invalide"}), 400
-        if not is_valid_email(email): return jsonify({"ok": False, "error": "Email invalide"}), 400
         if age < 13: return jsonify({"ok": False, "error": "Tu dois avoir au moins 13 ans"}), 400
         if not is_valid_password(password): return jsonify({"ok": False, "error": "Mot de passe trop court"}), 400
         if get_user_by_username(username): return jsonify({"ok": False, "error": "Nom déjà pris"}), 409
-        if get_user_by_email(email): return jsonify({"ok": False, "error": "Email déjà utilisé"}), 409
+        
+        if method == "email":
+            if not is_valid_email(email): return jsonify({"ok": False, "error": "Email invalide"}), 400
+            if get_user_by_email(email): return jsonify({"ok": False, "error": "Email déjà utilisé"}), 409
+        else:
+            if get_user_by_phone(phone): return jsonify({"ok": False, "error": "Numéro déjà utilisé"}), 409
 
         verif = get_verification(verif_id)
         if not verif or verif["code"] != otp_code or verif["expires_at"] < int(time.time() * 1000):
@@ -104,22 +119,5 @@ def route_login():
 
         user.pop("password_hash", None)
         return jsonify({"ok": True, "token": token, "user": user})
-    except Exception as e:
-        return jsonify({"ok": False, "error": str(e)}), 500
-
-@auth.route("/api/auth/telegram-link", methods=["POST"])
-def route_get_telegram_link():
-    user = get_current_user()
-    if not user:
-        return jsonify({"ok": False, "error": "Not authenticated"}), 401
-
-    try:
-        verif_id = generate_token()
-        save_verification(verif_id, "tg_" + str(user["id"]), "link")
-        
-        bot_name = os.environ.get("TELEGRAM_BOT_NAME", "SukimaBot")
-        tg_url = f"https://t.me/{bot_name}?start={verif_id}"
-        
-        return jsonify({"ok": True, "url": tg_url})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 500
