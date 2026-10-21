@@ -8,7 +8,6 @@
     background: radial-gradient(circle at 15% 0%, rgba(124,92,255,0.1) 0%, transparent 40%); 
 }
 
-/* LA BOÎTE EST MAINTENANT INVISIBLE / TRANSPARENTE */
 .auth-container { 
     width: 100%; 
     max-width: 380px; 
@@ -70,7 +69,6 @@
 .auth-form.active { display: flex; animation: fadeIn 0.3s ease; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-/* CHAMPS ET BOUTON OEIL CORRIGÉS */
 .input-group { 
     position: relative; 
     display: flex; 
@@ -142,6 +140,40 @@
     text-align: center; 
 }
 
+/* STYLE DU SÉPARATEUR ET DU BOUTON GOOGLE */
+.divider { 
+    display: flex; 
+    align-items: center; 
+    text-align: center; 
+    margin: 24px 0; 
+    color: var(--text-4); 
+    font-size: 12px; 
+}
+.divider::before, .divider::after { 
+    content: ''; 
+    flex: 1; 
+    border-bottom: 1px solid var(--border); 
+}
+.divider span { padding: 0 10px; }
+
+.btn-google { 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    gap: 10px; 
+    width: 100%; 
+    padding: 14px; 
+    background: var(--bg-1); 
+    border: 1px solid var(--border); 
+    border-radius: 12px; 
+    color: var(--text); 
+    font-size: 14px; 
+    font-weight: 600; 
+    cursor: pointer; 
+    transition: background 0.2s;
+}
+.btn-google:hover { background: var(--bg-2); }
+
 .studio-footer { 
     margin-top: 40px; 
     display: flex; 
@@ -172,4 +204,4 @@
     0% { transform: translateY(0px); }
     50% { transform: translateY(-5px); }
     100% { transform: translateY(0px); }
-  }
+}
