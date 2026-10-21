@@ -35,10 +35,8 @@
         </button>
       </div>
       
-      <!-- LIEN MOT DE PASSE OUBLIÉ -->
-      <div style="text-align: right; margin-top: -8px; margin-bottom: 8px;">
-          <a href="#" onclick="event.preventDefault(); showToast('Fonction bientôt disponible', 'info');" style="color: var(--text-3); font-size: 13px; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-3)'">Mot de passe oublié ?</a>
-      </div>
+      <!-- LE LIEN EST ICI, AVEC SA CLASSE CSS -->
+      <a href="#" class="forgot-link" onclick="event.preventDefault(); showToast('Bientôt disponible', 'info');">Mot de passe oublié ?</a>
 
       <button type="submit" class="btn-primary" onclick="handleAuth(event, 'login')">Se connecter <svg viewBox="0 0 24 24" class="btn-icon"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></button>
     </form>
