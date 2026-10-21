@@ -1,30 +1,27 @@
 let currentVerifId = null;
+let calculatedAge = 0;
+let isPhoneMode = false;
 
 function switchTab(type) {
-    const tabLogin = document.getElementById('tab-login');
-    const tabRegister = document.getElementById('tab-register');
-    const formLogin = document.getElementById('form-login');
-    const formRegister = document.getElementById('form-register');
-    const indicator = document.getElementById('tab-indicator');
-
     document.getElementById('auth-error').classList.add('hidden');
     document.getElementById('register-step-1').classList.remove('hidden');
+    document.getElementById('register-step-1-5').classList.add('hidden');
     document.getElementById('register-step-2').classList.add('hidden');
-    document.getElementById('register-step-3').classList.add('hidden');
     document.getElementById('google-section').classList.remove('hidden');
+    document.getElementById('auth-tabs').classList.remove('hidden');
 
     if (type === 'login') {
-        tabLogin.classList.add('active');
-        tabRegister.classList.remove('active');
-        formLogin.classList.add('active');
-        formRegister.classList.remove('active');
-        indicator.style.transform = 'translateX(0)';
+        document.getElementById('tab-login').classList.add('active');
+        document.getElementById('tab-register').classList.remove('active');
+        document.getElementById('form-login').classList.add('active');
+        document.getElementById('form-register').classList.remove('active');
+        document.getElementById('tab-indicator').style.transform = 'translateX(0)';
     } else {
-        tabRegister.classList.add('active');
-        tabLogin.classList.remove('active');
-        formRegister.classList.add('active');
-        formLogin.classList.remove('active');
-        indicator.style.transform = 'translateX(100%)';
+        document.getElementById('tab-register').classList.add('active');
+        document.getElementById('tab-login').classList.remove('active');
+        document.getElementById('form-register').classList.add('active');
+        document.getElementById('form-login').classList.remove('active');
+        document.getElementById('tab-indicator').style.transform = 'translateX(100%)';
     }
 }
 
@@ -32,6 +29,28 @@ function togglePassword(btn) {
     const input = btn.parentElement.querySelector('input');
     input.type = input.type === 'password' ? 'text' : 'password';
     btn.style.opacity = input.type === 'text' ? '1' : '0.5';
+}
+
+function toggleContactMethod(e) {
+    e.preventDefault();
+    isPhoneMode = !isPhoneMode;
+    const input = document.getElementById('reg-contact');
+    const icon = document.getElementById('contact-icon');
+    const btn = document.getElementById('toggle-method-btn');
+    
+    if (isPhoneMode) {
+        input.type = 'tel';
+        input.placeholder = 'Numéro de téléphone';
+        input.value = '';
+        icon.innerHTML = '📱';
+        btn.textContent = 'Utiliser un email (Gmail)';
+    } else {
+        input.type = 'email';
+        input.placeholder = 'Email (Gmail)';
+        input.value = '';
+        icon.innerHTML = '✉️';
+        btn.textContent = 'Utiliser un numéro de téléphone (Telegram)';
+    }
 }
 
 async function handleAuth(event, type) {
@@ -80,36 +99,111 @@ async function handleAuth(event, type) {
     }
 }
 
-async function requestOTP() {
-    const email = document.getElementById('reg-email').value.trim();
-    const phone = document.getElementById('reg-phone').value.trim();
-    const age = document.getElementById('reg-age').value;
-    const pwd = document.getElementById('reg-password').value;
-    const errorDiv = document.getElementById('auth-error');
+function initDateSelects() {
+    const daySelect = document.getElementById('birth-day');
+    const monthSelect = document.getElementById('birth-month');
+    const yearSelect = document.getElementById('birth-year');
+    
+    daySelect.innerHTML = '<option value="">Jour</option>';
+    monthSelect.innerHTML = '<option value="">Mois</option>';
+    yearSelect.innerHTML = '<option value="">Année</option>';
 
-    if (!email || !phone || !age || !pwd) {
+    const currentYear = new Date().getFullYear();
+    for (let i = 1; i <= 31; i++) daySelect.innerHTML += `<option value="${i}">${i}</option>`;
+    
+    const months = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+    months.forEach((m, i) => monthSelect.innerHTML += `<option value="${i + 1}">${m}</option>`);
+    
+    for (let i = currentYear; i >= currentYear - 110; i--) yearSelect.innerHTML += `<option value="${i}">${i}</option>`;
+
+    [daySelect, monthSelect, yearSelect].forEach(sel => sel.addEventListener('change', calculateAge));
+}
+
+function calculateAge() {
+    const d = parseInt(document.getElementById('birth-day').value);
+    const m = parseInt(document.getElementById('birth-month').value);
+    const y = parseInt(document.getElementById('birth-year').value);
+    const ageDisplay = document.getElementById('age-display');
+
+    if (!d || !m || !y) {
+        ageDisplay.classList.add('hidden');
+        calculatedAge = 0;
+        return;
+    }
+
+    const today = new Date();
+    const birthDate = new Date(y, m - 1, d);
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) age--;
+
+    if (age < 13) {
+        ageDisplay.innerHTML = "Désolé, tu dois avoir au moins 13 ans.";
+        ageDisplay.style.color = "#ff4d6d";
+        ageDisplay.style.background = "rgba(255, 77, 109, 0.1)";
+        ageDisplay.classList.remove('hidden');
+        calculatedAge = 0;
+    } else {
+        ageDisplay.innerHTML = `Âge : <strong>${age} ans</strong>`;
+        ageDisplay.style.color = "#10b981";
+        ageDisplay.style.background = "rgba(16, 185, 129, 0.1)";
+        ageDisplay.classList.remove('hidden');
+        calculatedAge = age;
+    }
+}
+
+function goToStep2() {
+    const username = document.getElementById('reg-username').value.trim();
+    const contact = document.getElementById('reg-contact').value.trim();
+    const display = document.getElementById('reg-display').value.trim();
+    const pwd = document.getElementById('reg-password').value;
+
+    if (!username || !contact || !display || !pwd) {
         showToast("Remplis tous les champs", "error");
         return;
     }
 
+    document.getElementById('register-step-1').classList.add('hidden');
+    document.getElementById('register-step-1-5').classList.remove('hidden');
+    document.getElementById('google-section').classList.add('hidden');
+}
+
+async function requestOTP() {
+    if (!calculatedAge || calculatedAge < 13) {
+        showToast("Sélectionne une date de naissance valide (min 13 ans)", "error");
+        return;
+    }
+
+    const contact = document.getElementById('reg-contact').value.trim();
+    const method = isPhoneMode ? "phone" : "email";
+    const errorDiv = document.getElementById('auth-error');
     errorDiv.classList.add('hidden');
-    showToast("Génération du code en cours...", "info");
+    showToast("Génération du code...", "info");
 
     try {
         const res = await fetch('/api/auth/request-code', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contact: email })
+            body: JSON.stringify({ contact: contact, method: method })
         });
         const data = await res.json();
 
         if (data.ok) {
             currentVerifId = data.verif_id;
-            document.getElementById('otp-contact-display').textContent = email;
-            document.getElementById('register-step-1').classList.add('hidden');
+            
+            if (method === "phone" && data.tg_url) {
+                // OUVERTURE DE TELEGRAM
+                document.getElementById('otp-instructions').innerHTML = `Clique sur le lien pour recevoir ton code sur <b>Telegram</b> :<br><a href="${data.tg_url}" target="_blank" style="color: #229ED9; font-weight: bold; font-size: 16px;">Ouvrir Telegram</a>`;
+                window.open(data.tg_url, '_blank');
+            } else {
+                // MODE EMAIL
+                document.getElementById('otp-instructions').innerHTML = `Un code a été envoyé sur <b>${contact}</b> (Gmail).`;
+            }
+
+            document.getElementById('register-step-1-5').classList.add('hidden');
             document.getElementById('register-step-2').classList.remove('hidden');
-            document.getElementById('google-section').classList.add('hidden');
-            showToast("Code envoyé par email !", "success");
+            showToast("Code généré !", "success");
         } else {
             showToast(data.error, "error");
         }
@@ -134,9 +228,9 @@ async function verifyAndRegister() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 username: document.getElementById('reg-username').value.trim().toLowerCase(),
-                email: document.getElementById('reg-email').value.trim().toLowerCase(),
-                phone: document.getElementById('reg-phone').value.trim(),
-                age: parseInt(document.getElementById('reg-age').value),
+                contact: document.getElementById('reg-contact').value.trim(),
+                method: isPhoneMode ? "phone" : "email",
+                age: calculatedAge,
                 display_name: document.getElementById('reg-display').value.trim(),
                 password: document.getElementById('reg-password').value,
                 verif_id: currentVerifId,
@@ -153,11 +247,7 @@ async function verifyAndRegister() {
 
         localStorage.setItem('sukima_token', data.token);
         localStorage.setItem('sukima_user', JSON.stringify(data.user));
-        
-        // Passage à l'étape 3 (Telegram)
-        document.getElementById('register-step-2').classList.add('hidden');
-        document.getElementById('register-step-3').classList.remove('hidden');
-        document.getElementById('auth-tabs').classList.add('hidden');
+        window.location.href = '/feed';
 
     } catch (e) {
         errorDiv.textContent = 'Erreur réseau';
@@ -165,30 +255,9 @@ async function verifyAndRegister() {
     }
 }
 
-async function linkTelegram() {
-    try {
-        const res = await fetch('/api/auth/telegram-link', {
-            method: 'POST',
-            headers: { 
-                'Content-Type': 'application/json',
-                'Authorization': 'Bearer ' + localStorage.getItem('sukima_token')
-            }
-        });
-        const data = await res.json();
-
-        if (data.ok) {
-            window.open(data.url, '_blank');
-            showToast("Suis les instructions sur Telegram, puis reviens ici.", "info");
-        } else {
-            showToast(data.error, "error");
-        }
-    } catch (e) {
-        showToast("Erreur réseau", "error");
-    }
-}
-
-// Redirection si déjà connecté
 document.addEventListener('DOMContentLoaded', () => {
+    initDateSelects();
+    
     const token = localStorage.getItem('sukima_token');
     if (token && (window.location.pathname === '/login' || window.location.pathname === '/register' || window.location.pathname === '/')) {
         window.location.href = '/feed';
