@@ -14,55 +14,71 @@
     </div>
 
     <div class="tabs">
-      <button class="tab {% if request.path == '/login' or request.path == '/' %}active{% endif %}" id="tab-login" onclick="switchTab('login')">Connexion</button>
-      <button class="tab {% if request.path == '/register' %}active{% endif %}" id="tab-register" onclick="switchTab('register')">Inscription</button>
+      <button class="tab active" id="tab-login" onclick="switchTab('login')">Connexion</button>
+      <button class="tab" id="tab-register" onclick="switchTab('register')">Inscription</button>
       <div class="tab-indicator" id="tab-indicator"></div>
     </div>
 
     <div id="auth-error" class="auth-error hidden"></div>
 
     <!-- FORMULAIRE CONNEXION -->
-    <form id="form-login" class="auth-form {% if request.path == '/login' or request.path == '/' %}active{% endif %}">
+    <form id="form-login" class="auth-form active">
       <div class="input-group">
         <svg class="input-icon" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-        <input type="text" id="login-id" placeholder="Nom d'utilisateur ou email" required>
+        <input type="text" id="login-id" placeholder="Email, téléphone ou @pseudo" required>
       </div>
       <div class="input-group">
         <svg class="input-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg>
         <input type="password" id="login-password" placeholder="Mot de passe" required>
-        <button type="button" class="btn-eye" onclick="togglePassword(this)">
-            <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
-        </button>
+        <button type="button" class="btn-eye" onclick="togglePassword(this)"><svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg></button>
       </div>
       
-      <!-- LE LIEN EST ICI, AVEC SA CLASSE CSS -->
       <a href="#" class="forgot-link" onclick="event.preventDefault(); showToast('Bientôt disponible', 'info');">Mot de passe oublié ?</a>
-
       <button type="submit" class="btn-primary" onclick="handleAuth(event, 'login')">Se connecter <svg viewBox="0 0 24 24" class="btn-icon"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></button>
     </form>
 
-    <!-- FORMULAIRE INSCRIPTION -->
-    <form id="form-register" class="auth-form {% if request.path == '/register' %}active{% endif %}">
-      <div class="input-group">
-        <svg class="input-icon" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-        <input type="text" id="reg-username" placeholder="Nom d'utilisateur (@)" required>
+    <!-- FORMULAIRE INSCRIPTION (AVEC OTP) -->
+    <form id="form-register" class="auth-form">
+      <div id="register-step-1">
+        <div class="input-group">
+          <svg class="input-icon" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+          <input type="text" id="reg-username" placeholder="Nom d'utilisateur (@)" required>
+        </div>
+        <div class="input-group">
+          <svg class="input-icon" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          <input type="email" id="reg-email" placeholder="Email" required>
+        </div>
+        <div class="input-group">
+          <svg class="input-icon" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+          <input type="tel" id="reg-phone" placeholder="Numéro de téléphone" required>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <div class="input-group" style="flex: 1;">
+              <svg class="input-icon" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+              <input type="number" id="reg-age" placeholder="Âge" min="13" max="100" required>
+            </div>
+            <div class="input-group" style="flex: 2;">
+              <svg class="input-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg>
+              <input type="password" id="reg-password" placeholder="Mot de passe" required>
+            </div>
+        </div>
+        <div class="input-group">
+          <svg class="input-icon" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+          <input type="text" id="reg-display" placeholder="Nom affiché (ex: Alex)" required>
+        </div>
+        <button type="button" class="btn-primary" onclick="requestOTP()">Continuer <svg viewBox="0 0 24 24" class="btn-icon"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></button>
       </div>
-      <div class="input-group">
-        <svg class="input-icon" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-        <input type="email" id="reg-email" placeholder="Email" required>
+
+      <!-- ÉTAPE 2 : LE CODE OTP -->
+      <div id="register-step-2" class="hidden">
+        <p style="text-align: center; font-size: 14px; color: var(--text-2); margin-bottom: 10px;">Un code a été envoyé à <b id="otp-contact-display"></b>. Entre-le ci-dessous.</p>
+        <div class="input-group">
+          <svg class="input-icon" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          <input type="text" id="reg-otp" placeholder="Code de vérification (ex: X7k9P2)" required>
+        </div>
+        <button type="button" class="btn-primary" onclick="verifyAndRegister()">Vérifier et créer le compte</button>
+        <button type="button" class="btn-google" style="margin-top: 10px;" onclick="switchTab('register')">Annuler</button>
       </div>
-      <div class="input-group">
-        <svg class="input-icon" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-        <input type="text" id="reg-display" placeholder="Nom affiché (ex: Alex)" required>
-      </div>
-      <div class="input-group">
-        <svg class="input-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg>
-        <input type="password" id="reg-password" placeholder="Mot de passe" required>
-        <button type="button" class="btn-eye" onclick="togglePassword(this)">
-            <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
-        </button>
-      </div>
-      <button type="submit" class="btn-primary" onclick="handleAuth(event, 'register')">Créer un compte <svg viewBox="0 0 24 24" class="btn-icon"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button>
     </form>
 
     <!-- BOUTON GOOGLE -->
