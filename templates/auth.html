@@ -60,11 +60,11 @@
           <span class="input-icon" id="contact-icon" style="font-size: 18px;">✉️</span>
           <input type="email" id="reg-contact" placeholder="Email (Gmail)" required>
         </div>
-        <div style="text-align: right; margin-top: -8px; margin-bottom: 8px;">
-            <a href="#" id="toggle-method-btn" onclick="toggleContactMethod(event)" style="color: var(--text-3); font-size: 12px; text-decoration: none; transition: color 0.2s;">Utiliser un numéro de téléphone (Telegram)</a>
-        </div>
+        
+        <!-- LE LIEN CORRIGÉ -->
+        <a href="#" id="toggle-method-btn" class="toggle-contact" onclick="toggleContactMethod(event)">Utiliser un numéro de téléphone (Telegram)</a>
 
-        <button type="button" class="btn-primary" onclick="goToStep2()">Continuer <svg viewBox="0 0 24 24" class="btn-icon"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></button>
+        <button type="button" class="btn-primary" onclick="goToStep2()" style="margin-top: 10px;">Continuer <svg viewBox="0 0 24 24" class="btn-icon"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></button>
       </div>
 
       <!-- ÉTAPE 1.5 : Date de naissance -->
