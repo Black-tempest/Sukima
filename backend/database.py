@@ -57,6 +57,7 @@ def init():
                 username TEXT UNIQUE NOT NULL,
                 email TEXT UNIQUE NOT NULL,
                 phone TEXT,
+                phone_verified INTEGER DEFAULT 0,
                 age INTEGER,
                 password_hash TEXT NOT NULL,
                 display_name TEXT,
@@ -83,6 +84,7 @@ def init():
             )
         """)
         _safe_alter(cur, "users", "phone", "TEXT")
+        _safe_alter(cur, "users", "phone_verified", "INTEGER DEFAULT 0")
         _safe_alter(cur, "users", "age", "INTEGER")
         conn.commit()
     _run_with_retry(op)
@@ -122,8 +124,12 @@ def get_user_by_id(uid):
     return fetch_one("SELECT * FROM users WHERE id = ?", (uid,))
 
 def get_user_by_login(login_id):
-    # Permet de se connecter par username, email ou téléphone
-    return fetch_one("SELECT * FROM users WHERE username = ? OR email = ? OR phone = ?", (login_id, login_id, login_id))
+    # Si c'est un numéro, il doit être vérifié pour que la session soit autorisée
+    user = fetch_one("SELECT * FROM users WHERE username = ? OR email = ?", (login_id, login_id))
+    if not user:
+        # Si c'est un numéro de téléphone, on vérifie qu'il est confirmé
+        user = fetch_one("SELECT * FROM users WHERE phone = ? AND phone_verified = 1", (login_id,))
+    return user
 
 def create_user(username, email, phone, age, password_hash, display_name):
     user_id = execute_last_id(
@@ -138,7 +144,6 @@ def create_session(token, user_id, expires_at):
 def delete_expired_sessions():
     execute("DELETE FROM sessions WHERE expires_at < ?", (now_ms(),))
 
-# Gestion des codes OTP
 def save_verification(verif_id, contact, code):
     execute("INSERT INTO pending_verifications (id, contact, code, expires_at) VALUES (?, ?, ?, ?)", (verif_id, contact, code, now_ms() + 600000)) # 10 mins
 
@@ -147,3 +152,6 @@ def get_verification(verif_id):
 
 def delete_verification(verif_id):
     execute("DELETE FROM pending_verifications WHERE id = ?", (verif_id,))
+
+def update_phone_verification(user_id, phone):
+    execute("UPDATE users SET phone = ?, phone_verified = 1 WHERE id = ?", (phone, user_id))
