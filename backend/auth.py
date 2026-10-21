@@ -1,8 +1,10 @@
 import time
+import os
 import secrets
 from flask import Blueprint, request, jsonify
 from database import get_user_by_login, get_user_by_username, get_user_by_email, create_user, create_session, delete_expired_sessions, get_user_by_id, save_verification, get_verification, delete_verification
 from utils import hash_password, verify_password, generate_token, is_valid_username, is_valid_email, is_valid_password, safe_username, log
+from mailer import send_verification_code
 
 auth = Blueprint("auth", __name__)
 SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000
@@ -11,6 +13,14 @@ def generate_otp():
     chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
     return "".join(secrets.choice(chars) for _ in range(6))
 
+def get_current_user():
+    from database import get_session
+    token = request.headers.get("Authorization", "").replace("Bearer ", "")
+    if not token: return None
+    s = get_session(token)
+    if not s or s["expires_at"] < int(time.time() * 1000): return None
+    return get_user_by_id(s["user_id"])
+
 @auth.route("/api/auth/request-code", methods=["POST"])
 def route_request_code():
     try:
@@ -18,17 +28,18 @@ def route_request_code():
         contact = str(data.get("contact", "")).strip().lower()
         
         if not contact:
-            return jsonify({"ok": False, "error": "Email ou numéro requis"}), 400
+            return jsonify({"ok": False, "error": "Email requis"}), 400
 
         code = generate_otp()
         verif_id = generate_token()
         
         save_verification(verif_id, contact, code)
         
-        # SIMULATION : Normalement on envoie par SMS/Email ici. 
-        # Pour l'instant, on renvoie le code pour que tu puisses tester !
-        log(f"CODE OTP pour {contact} : {code}")
-        return jsonify({"ok": True, "verif_id": verif_id, "debug_code": code})
+        success = send_verification_code(contact, code)
+        if not success:
+             return jsonify({"ok": False, "error": "Erreur lors de l'envoi de l'email"}), 500
+
+        return jsonify({"ok": True, "verif_id": verif_id})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 500
 
@@ -45,7 +56,6 @@ def route_register():
         verif_id = data.get("verif_id")
         otp_code = data.get("otp_code")
 
-        # 1. Vérification des champs de base
         if not is_valid_username(username): return jsonify({"ok": False, "error": "Nom invalide"}), 400
         if not is_valid_email(email): return jsonify({"ok": False, "error": "Email invalide"}), 400
         if age < 13: return jsonify({"ok": False, "error": "Tu dois avoir au moins 13 ans"}), 400
@@ -53,12 +63,10 @@ def route_register():
         if get_user_by_username(username): return jsonify({"ok": False, "error": "Nom déjà pris"}), 409
         if get_user_by_email(email): return jsonify({"ok": False, "error": "Email déjà utilisé"}), 409
 
-        # 2. Vérification du code OTP
         verif = get_verification(verif_id)
         if not verif or verif["code"] != otp_code or verif["expires_at"] < int(time.time() * 1000):
             return jsonify({"ok": False, "error": "Code de vérification invalide ou expiré"}), 400
 
-        # 3. Création du compte
         pwd_hash = hash_password(password)
         user_id = create_user(username, email, phone, age, pwd_hash, display_name)
         delete_verification(verif_id)
@@ -96,5 +104,22 @@ def route_login():
 
         user.pop("password_hash", None)
         return jsonify({"ok": True, "token": token, "user": user})
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)}), 500
+
+@auth.route("/api/auth/telegram-link", methods=["POST"])
+def route_get_telegram_link():
+    user = get_current_user()
+    if not user:
+        return jsonify({"ok": False, "error": "Not authenticated"}), 401
+
+    try:
+        verif_id = generate_token()
+        save_verification(verif_id, "tg_" + str(user["id"]), "link")
+        
+        bot_name = os.environ.get("TELEGRAM_BOT_NAME", "SukimaBot")
+        tg_url = f"https://t.me/{bot_name}?start={verif_id}"
+        
+        return jsonify({"ok": True, "url": tg_url})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 500
