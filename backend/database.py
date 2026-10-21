@@ -123,6 +123,14 @@ def fetch_one(query, params=()):
 def get_user_by_id(uid):
     return fetch_one("SELECT * FROM users WHERE id = ?", (uid,))
 
+# --- CES 2 FONCTIONS ÉTAIENT MANQUANTES ---
+def get_user_by_username(username):
+    return fetch_one("SELECT * FROM users WHERE username = ?", (username,))
+
+def get_user_by_email(email):
+    return fetch_one("SELECT * FROM users WHERE email = ?", (email,))
+# ------------------------------------------
+
 def get_user_by_login(login_id):
     # Si c'est un numéro, il doit être vérifié pour que la session soit autorisée
     user = fetch_one("SELECT * FROM users WHERE username = ? OR email = ?", (login_id, login_id))
@@ -145,7 +153,7 @@ def delete_expired_sessions():
     execute("DELETE FROM sessions WHERE expires_at < ?", (now_ms(),))
 
 def save_verification(verif_id, contact, code):
-    execute("INSERT INTO pending_verifications (id, contact, code, expires_at) VALUES (?, ?, ?, ?)", (verif_id, contact, code, now_ms() + 600000)) # 10 mins
+    execute("INSERT INTO pending_verifications (id, contact, code, expires_at) VALUES (?, ?, ?, ?)", (verif_id, contact, code, now_ms() + 600000))
 
 def get_verification(verif_id):
     return fetch_one("SELECT * FROM pending_verifications WHERE id = ?", (verif_id,))
