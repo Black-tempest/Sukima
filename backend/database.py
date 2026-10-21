@@ -51,12 +51,13 @@ def _safe_alter(cur, table, column, definition):
 def init():
     def op(conn):
         cur = conn.cursor()
+        # L'email n'est plus NOT NULL pour permettre l'inscription par téléphone seul
         cur.execute("""
             CREATE TABLE IF NOT EXISTS users (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 username TEXT UNIQUE NOT NULL,
-                email TEXT UNIQUE NOT NULL,
-                phone TEXT,
+                email TEXT UNIQUE,
+                phone TEXT UNIQUE,
                 phone_verified INTEGER DEFAULT 0,
                 age INTEGER,
                 password_hash TEXT NOT NULL,
@@ -83,7 +84,6 @@ def init():
                 expires_at INTEGER
             )
         """)
-        _safe_alter(cur, "users", "phone", "TEXT")
         _safe_alter(cur, "users", "phone_verified", "INTEGER DEFAULT 0")
         _safe_alter(cur, "users", "age", "INTEGER")
         conn.commit()
@@ -129,10 +129,13 @@ def get_user_by_username(username):
 def get_user_by_email(email):
     return fetch_one("SELECT * FROM users WHERE email = ?", (email,))
 
+def get_user_by_phone(phone):
+    return fetch_one("SELECT * FROM users WHERE phone = ?", (phone,))
+
 def get_user_by_login(login_id):
     user = fetch_one("SELECT * FROM users WHERE username = ? OR email = ?", (login_id, login_id))
     if not user:
-        user = fetch_one("SELECT * FROM users WHERE phone = ? AND phone_verified = 1", (login_id,))
+        user = fetch_one("SELECT * FROM users WHERE phone = ?", (login_id,))
     return user
 
 def create_user(username, email, phone, age, password_hash, display_name):
@@ -156,6 +159,3 @@ def get_verification(verif_id):
 
 def delete_verification(verif_id):
     execute("DELETE FROM pending_verifications WHERE id = ?", (verif_id,))
-
-def update_phone_verification(user_id, phone):
-    execute("UPDATE users SET phone = ?, phone_verified = 1 WHERE id = ?", (phone, user_id))
