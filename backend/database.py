@@ -123,19 +123,15 @@ def fetch_one(query, params=()):
 def get_user_by_id(uid):
     return fetch_one("SELECT * FROM users WHERE id = ?", (uid,))
 
-# --- CES 2 FONCTIONS ÉTAIENT MANQUANTES ---
 def get_user_by_username(username):
     return fetch_one("SELECT * FROM users WHERE username = ?", (username,))
 
 def get_user_by_email(email):
     return fetch_one("SELECT * FROM users WHERE email = ?", (email,))
-# ------------------------------------------
 
 def get_user_by_login(login_id):
-    # Si c'est un numéro, il doit être vérifié pour que la session soit autorisée
     user = fetch_one("SELECT * FROM users WHERE username = ? OR email = ?", (login_id, login_id))
     if not user:
-        # Si c'est un numéro de téléphone, on vérifie qu'il est confirmé
         user = fetch_one("SELECT * FROM users WHERE phone = ? AND phone_verified = 1", (login_id,))
     return user
 
