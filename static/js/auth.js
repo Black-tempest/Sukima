@@ -25,10 +25,18 @@ function switchTab(type) {
     }
 }
 
+// L'OEIL QUI SE BARRE
 function togglePassword(btn) {
     const input = btn.parentElement.querySelector('input');
-    input.type = input.type === 'password' ? 'text' : 'password';
-    btn.style.opacity = input.type === 'text' ? '1' : '0.5';
+    if (input.type === 'password') {
+        input.type = 'text';
+        btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/><path d="M3 3 L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
+        btn.style.opacity = '1';
+    } else {
+        input.type = 'password';
+        btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>';
+        btn.style.opacity = '0.5';
+    }
 }
 
 function toggleContactMethod(e) {
@@ -193,11 +201,9 @@ async function requestOTP() {
             currentVerifId = data.verif_id;
             
             if (method === "phone" && data.tg_url) {
-                // OUVERTURE DE TELEGRAM
                 document.getElementById('otp-instructions').innerHTML = `Clique sur le lien pour recevoir ton code sur <b>Telegram</b> :<br><a href="${data.tg_url}" target="_blank" style="color: #229ED9; font-weight: bold; font-size: 16px;">Ouvrir Telegram</a>`;
                 window.open(data.tg_url, '_blank');
             } else {
-                // MODE EMAIL
                 document.getElementById('otp-instructions').innerHTML = `Un code a été envoyé sur <b>${contact}</b> (Gmail).`;
             }
 
