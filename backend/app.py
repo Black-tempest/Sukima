@@ -1,5 +1,6 @@
 import os
 import sys
+import re
 import requests
 from flask import Flask, render_template, jsonify, request
 from flask_cors import CORS
@@ -38,15 +39,22 @@ def telegram_webhook():
         message = data["message"]
         chat_id = message["chat"]["id"]
         
-        # Quand l'utilisateur partage son contact
         if "contact" in message:
             phone = message["contact"]["phone_number"]
             
-            # On cherche si une vérification est en cours pour ce numéro
-            verif = database.fetch_one("SELECT * FROM pending_verifications WHERE contact = ?", (phone,))
+            # On ne garde que les chiffres du numéro envoyé par Telegram
+            phone_digits = re.sub(r'\D', '', phone)
+            # On garde les 8 derniers chiffres pour comparer
+            phone_suffix = phone_digits[-8:]
+            
+            # On nettoie aussi la colonne contact dans la base avant de comparer
+            query = """
+                SELECT * FROM pending_verifications 
+                WHERE REPLACE(REPLACE(REPLACE(contact, ' ', ''), '+', ''), '-', '') LIKE ?
+            """
+            verif = database.fetch_one(query, (f"%{phone_suffix}",))
             
             if verif:
-                # On envoie le code OTP par Telegram
                 msg = f"✅ Ton code de vérification Sukima est : {verif['code']}\n\nRetourne sur le site pour le saisir."
                 send_telegram_message(chat_id, msg)
             else:
