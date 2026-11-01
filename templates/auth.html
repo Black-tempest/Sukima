@@ -21,7 +21,6 @@
 
     <div id="auth-error" class="auth-error hidden"></div>
 
-    <!-- FORMULAIRE CONNEXION -->
     <form id="form-login" class="auth-form active">
       <div class="input-group">
         <svg class="input-icon" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
@@ -30,19 +29,13 @@
       <div class="input-group">
         <svg class="input-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg>
         <input type="password" id="login-password" placeholder="Mot de passe" required>
-        <button type="button" class="btn-eye" onclick="togglePassword(this)">
-            <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
-        </button>
+        <button type="button" class="btn-eye" onclick="togglePassword(this)"><svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg></button>
       </div>
-      
       <a href="#" class="forgot-link" onclick="event.preventDefault(); showToast('Bientôt disponible', 'info');">Mot de passe oublié ?</a>
       <button type="submit" class="btn-primary" onclick="handleAuth(event, 'login')">Se connecter <svg viewBox="0 0 24 24" class="btn-icon"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></button>
     </form>
 
-    <!-- FORMULAIRE INSCRIPTION -->
     <form id="form-register" class="auth-form">
-      
-      <!-- ÉTAPE 1 : Infos de base -->
       <div id="register-step-1">
         <div class="input-group">
           <svg class="input-icon" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
@@ -55,43 +48,31 @@
         <div class="input-group">
           <svg class="input-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg>
           <input type="password" id="reg-password" placeholder="Mot de passe" required>
-          <!-- L'OEIL AJOUTÉ ICI -->
-          <button type="button" class="btn-eye" onclick="togglePassword(this)">
-              <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
-          </button>
+          <button type="button" class="btn-eye" onclick="togglePassword(this)"><svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg></button>
         </div>
         
-        <!-- LE CHAMP INTELLIGENT -->
         <div class="input-group" id="contact-group">
           <span class="input-icon" id="contact-icon" style="font-size: 18px;">✉️</span>
+          <select id="country-code" class="country-select hidden"></select>
           <input type="email" id="reg-contact" placeholder="Email (Gmail)" required>
         </div>
         
         <a href="#" id="toggle-method-btn" class="toggle-contact" onclick="toggleContactMethod(event)">Utiliser un numéro de téléphone (Telegram)</a>
-
         <button type="button" class="btn-primary" onclick="goToStep2()">Continuer <svg viewBox="0 0 24 24" class="btn-icon"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></button>
       </div>
 
-      <!-- ÉTAPE 1.5 : Date de naissance -->
       <div id="register-step-1-5" class="hidden">
         <h3 style="text-align: center; margin-bottom: 20px; font-size: 18px;">Quelle est ta date de naissance ?</h3>
         <div class="date-selects">
-            <select id="birth-day" required>
-                <option value="">Jour</option>
-            </select>
-            <select id="birth-month" required>
-                <option value="">Mois</option>
-            </select>
-            <select id="birth-year" required>
-                <option value="">Année</option>
-            </select>
+            <select id="birth-day" required><option value="">Jour</option></select>
+            <select id="birth-month" required><option value="">Mois</option></select>
+            <select id="birth-year" required><option value="">Année</option></select>
         </div>
         <div id="age-display" class="age-display hidden"></div>
         <button type="button" class="btn-primary" onclick="requestOTP()">Continuer <svg viewBox="0 0 24 24" class="btn-icon"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></button>
         <button type="button" class="btn-google" style="margin-top: 10px;" onclick="switchTab('register')">Retour</button>
       </div>
 
-      <!-- ÉTAPE 2 : Code OTP -->
       <div id="register-step-2" class="hidden">
         <p style="text-align: center; font-size: 14px; color: var(--text-2); margin-bottom: 10px;" id="otp-instructions">Un code a été envoyé.</p>
         <div class="input-group">
