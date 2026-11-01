@@ -51,7 +51,6 @@ def _safe_alter(cur, table, column, definition):
 def init():
     def op(conn):
         cur = conn.cursor()
-        # L'email n'est plus NOT NULL pour permettre l'inscription par téléphone seul
         cur.execute("""
             CREATE TABLE IF NOT EXISTS users (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -151,7 +150,11 @@ def create_session(token, user_id, expires_at):
 def delete_expired_sessions():
     execute("DELETE FROM sessions WHERE expires_at < ?", (now_ms(),))
 
+# --- MODIFICATION ICI ---
 def save_verification(verif_id, contact, code):
+    # On supprime d'abord toutes les anciennes demandes pour ce numéro
+    execute("DELETE FROM pending_verifications WHERE contact = ?", (contact,))
+    # Ensuite on insère le nouveau code
     execute("INSERT INTO pending_verifications (id, contact, code, expires_at) VALUES (?, ?, ?, ?)", (verif_id, contact, code, now_ms() + 600000))
 
 def get_verification(verif_id):
@@ -159,3 +162,6 @@ def get_verification(verif_id):
 
 def delete_verification(verif_id):
     execute("DELETE FROM pending_verifications WHERE id = ?", (verif_id,))
+
+def update_phone_verification(user_id, phone):
+    execute("UPDATE users SET phone = ?, phone_verified = 1 WHERE id = ?", (phone, user_id))
