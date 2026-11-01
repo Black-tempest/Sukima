@@ -45,23 +45,93 @@
 @keyframes textShimmer { 0%, 100% { opacity: 1; text-shadow: 0 0 5px rgba(124, 92, 255, 0.5); } 50% { opacity: 0.8; text-shadow: 0 0 15px rgba(0, 217, 255, 0.8); } }
 @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-5px); } 100% { transform: translateY(0px); } }
 
-/* --- AJOUT : Style du sélecteur d'indicatif --- */
-.country-select {
+/* --- NOUVEAU : Bouton du pays et Modal --- */
+.country-btn {
     background: transparent;
     border: none;
+    border-right: 1px solid var(--border);
     color: var(--text);
     font-size: 15px;
-    font-family: inherit;
-    outline: none;
-    -webkit-appearance: none;
-    appearance: none;
-    padding-right: 5px;
+    font-weight: 600;
+    padding: 14px 10px 14px 0;
+    margin-right: 10px;
     cursor: pointer;
-    border-right: 1px solid var(--border);
-    margin-right: 5px;
-    max-width: 90px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
 }
-.country-select option {
+
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    display: flex;
+    align-items: flex-end; /* Ouvre depuis le bas */
+    justify-content: center;
+    opacity: 1;
+    transition: opacity 0.3s;
+}
+.modal-overlay.hidden { display: none; opacity: 0; }
+
+.modal-content {
     background: var(--bg-1);
+    width: 100%;
+    max-width: 500px;
+    height: 80vh;
+    border-radius: 20px 20px 0 0;
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+}
+.modal-header h3 { font-size: 18px; color: var(--text); }
+.modal-close { background: none; border: none; color: var(--text-3); font-size: 20px; cursor: pointer; }
+
+.modal-search {
+    display: flex;
+    align-items: center;
+    background: var(--bg-2);
+    margin: 15px 20px;
+    border-radius: 10px;
+    padding: 0 15px;
+}
+.modal-search input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 15px 10px;
     color: var(--text);
-                                                                                                                                   }
+    font-size: 16px;
+    outline: none;
+}
+.search-icon { width: 20px; height: 20px; fill: var(--text-3); }
+
+.country-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 20px 20px 20px;
+}
+.country-item {
+    padding: 15px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.country-item:hover { background: var(--bg-2); }
+.country-item .flag { font-size: 20px; }
+.country-item .name { flex: 1; color: var(--text); font-size: 15px; }
+.country-item .code { color: var(--text-3); font-size: 14px; }
