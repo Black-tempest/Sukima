@@ -65,12 +65,15 @@
 
       <div id="register-step-1-5" class="hidden">
         <h3 style="text-align: center; margin-bottom: 20px; font-size: 18px;">Quelle est ta date de naissance ?</h3>
-        <div class="date-selects">
-            <select id="birth-day" required><option value="">Jour</option></select>
-            <select id="birth-month" required><option value="">Mois</option></select>
-            <select id="birth-year" required><option value="">Année</option></select>
-        </div>
+        
+        <!-- Le nouveau bouton pour la date -->
+        <button type="button" id="date-btn" class="input-group" style="width: 100%; cursor: pointer; justify-content: flex-start;" onclick="openDateModal()">
+          <svg class="input-icon" viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
+          <span id="date-display" style="color: var(--text-3); font-size: 15px; margin-left: 10px;">Sélectionner ta date de naissance</span>
+        </button>
+
         <div id="age-display" class="age-display hidden"></div>
+        
         <button type="button" class="btn-primary" onclick="requestOTP()">Continuer <svg viewBox="0 0 24 24" class="btn-icon"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></button>
         <button type="button" class="btn-google" style="margin-top: 10px;" onclick="switchTab('register')">Retour</button>
       </div>
@@ -105,7 +108,7 @@
   </div>
 </div>
 
-<!-- MODAL POUR CHOISIR LE PAYS -->
+<!-- MODAL PAYS -->
 <div id="country-modal" class="modal-overlay hidden">
   <div class="modal-content">
     <div class="modal-header">
@@ -116,8 +119,27 @@
       <svg viewBox="0 0 24 24" class="search-icon"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
       <input type="text" id="country-search" placeholder="Rechercher un pays..." oninput="filterCountries()">
     </div>
-    <div class="country-list" id="country-list">
-      <!-- La liste sera générée par JS ici -->
+    <div class="country-list" id="country-list"></div>
+  </div>
+</div>
+
+<!-- MODAL DATE DE NAISSANCE -->
+<div id="date-modal" class="modal-overlay hidden">
+  <div class="modal-content" style="height: 55vh;">
+    <div class="modal-header">
+      <h3>Date de naissance</h3>
+      <button class="modal-close" onclick="closeDateModal()">✕</button>
+    </div>
+    
+    <div class="date-picker-cols">
+      <!-- Colonnes générées par JS -->
+      <div class="picker-col" id="picker-days"></div>
+      <div class="picker-col" id="picker-months"></div>
+      <div class="picker-col" id="picker-years"></div>
+    </div>
+
+    <div style="padding: 20px;">
+      <button type="button" class="btn-primary" onclick="confirmDate()">Valider la date</button>
     </div>
   </div>
 </div>
