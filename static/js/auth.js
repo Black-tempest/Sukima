@@ -295,6 +295,7 @@ async function requestOTP() {
     showToast("Génération du code...", "info");
 
     try {
+        // ICI ON DEMANDE LE CODE
         const res = await fetch('/api/auth/request-code', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -345,6 +346,7 @@ async function verifyAndRegister() {
     }
 
     try {
+        // ICI ON CRÉE LE COMPTE
         const res = await fetch('/api/auth/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -385,4 +387,3 @@ document.addEventListener('DOMContentLoaded', () => {
         window.location.href = '/feed';
     }
 });
-                                                                                                                                                                                                                                                                                                                                                                                                      }
