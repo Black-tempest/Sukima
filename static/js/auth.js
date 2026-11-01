@@ -1,7 +1,7 @@
 let currentVerifId = null;
 let calculatedAge = 0;
 let isPhoneMode = false;
-let selectedCountryCode = "+223";
+let selectedCountryCode = null; 
 let selectedDate = { day: null, month: null, year: null };
 
 const countriesData = [
@@ -60,6 +60,9 @@ function initDatePickers() {
         yearsCol.appendChild(div);
     }
 
+    // Date initialement vide
+    selectedDate = { day: null, month: null, year: null };
+    
     function setupColumn(col, type) {
         let scrollTimeout;
         col.addEventListener('scroll', () => {
@@ -97,20 +100,10 @@ function initDatePickers() {
     setupColumn(monthsCol, 'month');
     setupColumn(yearsCol, 'year');
 
-    setTimeout(() => {
-        const defaultYearIndex = Array.from(yearsCol.children).findIndex(el => el.textContent === '2000');
-        if (defaultYearIndex !== -1) yearsCol.scrollTop = defaultYearIndex * 40; 
-        daysCol.scrollTop = 0;
-        monthsCol.scrollTop = 0;
-
-        daysCol.dispatchEvent(new Event('scroll'));
-        monthsCol.dispatchEvent(new Event('scroll'));
-        yearsCol.dispatchEvent(new Event('scroll'));
-        
-        if (daysCol.children[0]) daysCol.children[0].classList.add('active');
-        if (monthsCol.children[0]) monthsCol.children[0].classList.add('active');
-        if (yearsCol.children[defaultYearIndex]) yearsCol.children[defaultYearIndex].classList.add('active');
-    }, 150);
+    // Reset le scroll à 0
+    daysCol.scrollTop = 0;
+    monthsCol.scrollTop = 0;
+    yearsCol.scrollTop = 0;
 }
 
 function confirmDate() {
@@ -128,9 +121,12 @@ function confirmDate() {
 
     const dateDisplay = document.getElementById('date-display');
     const ageDisplay = document.getElementById('age-display');
-
-    dateDisplay.textContent = `${selectedDate.day} / ${selectedDate.month} / ${selectedDate.year}`;
-    dateDisplay.style.color = "var(--text)";
+    
+    const monthNames = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+    
+    // Affichage "12 Mai 2000"
+    dateDisplay.textContent = `${selectedDate.day} ${monthNames[selectedDate.month - 1]} ${selectedDate.year}`;
+    dateDisplay.classList.add('active'); // Rend le texte blanc et gras
 
     if (age < 13) {
         ageDisplay.innerHTML = "Désolé, tu dois avoir au moins 13 ans.";
@@ -167,21 +163,13 @@ function toggleContactMethod(e) {
     else { input.type = 'email'; input.placeholder = 'Email (Gmail)'; input.value = ''; icon.innerHTML = '✉️'; btn.textContent = 'Utiliser un numéro de téléphone (Telegram)'; countryBtn.classList.add('hidden'); }
 }
 
-async function handleAuth(event, type) {
-    event.preventDefault(); if (type === 'register') return;
-    const btn = event.target.querySelector('.btn-primary'), originalHTML = btn.innerHTML, errorDiv = document.getElementById('auth-error');
-    errorDiv.classList.add('hidden'); btn.innerHTML = `<span class="spinner">...</span>`; btn.disabled = true;
-    try {
-        const res = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: document.getElementById('login-id').value.trim(), password: document.getElementById('login-password').value }) });
-        const data = await res.json();
-        if (!data.ok) { errorDiv.textContent = data.error || 'Erreur'; errorDiv.classList.remove('hidden'); btn.innerHTML = originalHTML; btn.disabled = false; return; }
-        btn.style.background = '#10b981'; btn.innerHTML = `✓ Succès`; localStorage.setItem('sukima_token', data.token); localStorage.setItem('sukima_user', JSON.stringify(data.user)); setTimeout(() => window.location.href = '/feed', 800);
-    } catch (e) { errorDiv.textContent = 'Erreur réseau'; errorDiv.classList.remove('hidden'); btn.innerHTML = originalHTML; btn.disabled = false; }
-}
-
 function goToStep2() {
     const username = document.getElementById('reg-username').value.trim(), contact = document.getElementById('reg-contact').value.trim(), display = document.getElementById('reg-display').value.trim(), pwd = document.getElementById('reg-password').value;
+    
     if (!username || !contact || !display || !pwd) { showToast("Remplis tous les champs", "error"); return; }
+    
+    if (isPhoneMode && !selectedCountryCode) { showToast("Choisis ton indicatif pays", "error"); return; }
+
     document.getElementById('register-step-1').classList.add('hidden'); document.getElementById('register-step-1-5').classList.remove('hidden'); document.getElementById('google-section').classList.add('hidden');
 }
 
