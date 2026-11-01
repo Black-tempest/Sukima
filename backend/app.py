@@ -42,15 +42,14 @@ def telegram_webhook():
         if "contact" in message:
             phone = message["contact"]["phone_number"]
             
-            # On ne garde que les chiffres du numéro envoyé par Telegram
             phone_digits = re.sub(r'\D', '', phone)
-            # On garde les 8 derniers chiffres pour comparer
             phone_suffix = phone_digits[-8:]
             
-            # On nettoie aussi la colonne contact dans la base avant de comparer
+            # --- MODIFICATION ICI : ON PREND LE PLUS RÉCENT ---
             query = """
                 SELECT * FROM pending_verifications 
                 WHERE REPLACE(REPLACE(REPLACE(contact, ' ', ''), '+', ''), '-', '') LIKE ?
+                ORDER BY expires_at DESC
             """
             verif = database.fetch_one(query, (f"%{phone_suffix}",))
             
