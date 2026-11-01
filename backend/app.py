@@ -1,15 +1,18 @@
 import os
 import sys
+import requests
+from flask import Flask, render_template, jsonify, request
+from flask_cors import CORS
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from flask import Flask, render_template, jsonify, request
-from flask_cors import CORS
 from auth import auth
 import database
+from utils import log
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 app = Flask(__name__, template_folder=os.path.join(BASE_DIR, "templates"), static_folder=os.path.join(BASE_DIR, "static"))
+
 app.config["SECRET_KEY"] = os.environ.get("SUKIMA_SECRET", "dev-secret")
 CORS(app, supports_credentials=True)
 app.register_blueprint(auth)
@@ -27,7 +30,58 @@ def page_register():
 def page_feed():
     return "<h1>Bienvenue sur le Feed !</h1><p>La connexion marche.</p>"
 
+@app.route("/api/telegram/webhook", methods=["POST"])
+def telegram_webhook():
+    data = request.get_json(force=True) or {}
+    
+    if "message" in data:
+        message = data["message"]
+        chat_id = message["chat"]["id"]
+        
+        # Quand l'utilisateur partage son contact
+        if "contact" in message:
+            phone = message["contact"]["phone_number"]
+            
+            # On cherche si une vérification est en cours pour ce numéro
+            verif = database.fetch_one("SELECT * FROM pending_verifications WHERE contact = ?", (phone,))
+            
+            if verif:
+                # On envoie le code OTP par Telegram
+                msg = f"✅ Ton code de vérification Sukima est : {verif['code']}\n\nRetourne sur le site pour le saisir."
+                send_telegram_message(chat_id, msg)
+            else:
+                send_telegram_message(chat_id, "❌ Aucune demande d'inscription en cours pour ce numéro. Retourne sur le site Sukima.")
+        else:
+            text = message.get("text", "")
+            if text.startswith("/start"):
+                send_telegram_message(chat_id, "Bienvenue sur Sukima ! Clique sur le bouton ci-dessous pour partager ton numéro de téléphone et recevoir ton code.", show_button=True)
+
+    return jsonify({"ok": True})
+
+def send_telegram_message(chat_id, text, show_button=False):
+    token = os.environ.get("TELEGRAM_BOT_TOKEN")
+    if not token: 
+        log("ERREUR: TELEGRAM_BOT_TOKEN manquant")
+        return
+    
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    payload = {"chat_id": chat_id, "text": text}
+    
+    if show_button:
+        payload["reply_markup"] = {
+            "keyboard": [[{"text": "📱 Partager mon numéro", "request_contact": True}]],
+            "resize_keyboard": True,
+            "one_time_keyboard": True
+        }
+        
+    try:
+        requests.post(url, json=payload, timeout=10)
+    except Exception as e:
+        log("Telegram send error: " + str(e))
+
+# Initialisation de la base au démarrage pour Render
+database.init()
+
 if __name__ == "__main__":
-    database.init()
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
