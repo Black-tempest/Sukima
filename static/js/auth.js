@@ -278,4 +278,75 @@ async function requestOTP() {
             document.getElementById('register-step-1-5').classList.add('hidden');
             document.getElementById('register-step-2').classList.remove('hidden');
             showToast("Code généré !", "success");
+                    } else {
+            showToast(data.error, "error");
+        }
+    } catch (e) {
+        showToast("Erreur réseau", "error");
+    }
+}
+
+async function verifyAndRegister() {
+    const otp = document.getElementById('reg-otp').value.trim();
+    const errorDiv = document.getElementById('auth-error');
+    errorDiv.classList.add('hidden');
+
+    if (!otp) {
+        showToast("Entre le code reçu", "error");
+        return;
+    }
+
+    let contact = document.getElementById('reg-contact').value.trim();
+    const method = isPhoneMode ? "phone" : "email";
+    
+    if (isPhoneMode) {
+        let cleanNum = contact.replace(/\s+/g, '');
+        if (cleanNum.startsWith(selectedCountryCode)) {
+            cleanNum = cleanNum.substring(selectedCountryCode.length);
+        }
+        contact = selectedCountryCode + cleanNum;
+    }
+
+    try {
+        const res = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                username: document.getElementById('reg-username').value.trim().toLowerCase(),
+                contact: contact,
+                method: method,
+                age: calculatedAge,
+                display_name: document.getElementById('reg-display').value.trim(),
+                password: document.getElementById('reg-password').value,
+                verif_id: currentVerifId,
+                otp_code: otp
+            })
+        });
+        const data = await res.json();
+
+        if (!data.ok) {
+            errorDiv.textContent = data.error || 'Erreur';
+            errorDiv.classList.remove('hidden');
+            return;
+        }
+
+        localStorage.setItem('sukima_token', data.token);
+        localStorage.setItem('sukima_user', JSON.stringify(data.user));
+        window.location.href = '/feed';
+
+    } catch (e) {
+        errorDiv.textContent = 'Erreur réseau';
+        errorDiv.classList.remove('hidden');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    initDateSelects();
+    renderCountryList(countriesData);
+    
+    const token = localStorage.getItem('sukima_token');
+    if (token && (window.location.pathname === '/login' || window.location.pathname === '/register' || window.location.pathname === '/')) {
+        window.location.href = '/feed';
+    }
+});
  
