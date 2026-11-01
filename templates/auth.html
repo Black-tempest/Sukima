@@ -54,7 +54,7 @@
         <div class="input-group" id="contact-group">
           <span class="input-icon" id="contact-icon" style="font-size: 18px;">✉️</span>
           <button type="button" id="country-btn" class="country-btn hidden" onclick="openCountryModal()">
-            <span id="selected-flag">🇲🇱</span> <span id="selected-code">+223</span>
+            <span id="selected-flag">🌐</span> <span id="selected-code">Choisir</span>
           </button>
           <input type="email" id="reg-contact" placeholder="Email (Gmail)" required>
         </div>
@@ -64,12 +64,11 @@
       </div>
 
       <div id="register-step-1-5" class="hidden">
-        <h3 style="text-align: center; margin-bottom: 20px; font-size: 18px;">Quelle est ta date de naissance ?</h3>
+        <h3 style="text-align: center; margin-bottom: 20px; font-size: 18px; color: var(--text);">Quelle est ta date de naissance ?</h3>
         
-        <!-- Le nouveau bouton pour la date -->
-        <button type="button" id="date-btn" class="input-group" style="width: 100%; cursor: pointer; justify-content: flex-start;" onclick="openDateModal()">
+        <button type="button" id="date-btn" class="date-trigger" onclick="openDateModal()">
           <svg class="input-icon" viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
-          <span id="date-display" style="color: var(--text-3); font-size: 15px; margin-left: 10px;">Sélectionner ta date de naissance</span>
+          <span id="date-display">Sélectionner ta date de naissance</span>
         </button>
 
         <div id="age-display" class="age-display hidden"></div>
@@ -125,14 +124,13 @@
 
 <!-- MODAL DATE DE NAISSANCE -->
 <div id="date-modal" class="modal-overlay hidden">
-  <div class="modal-content" style="height: 55vh;">
+  <div class="modal-content date-modal-content">
     <div class="modal-header">
       <h3>Date de naissance</h3>
       <button class="modal-close" onclick="closeDateModal()">✕</button>
     </div>
     
     <div class="date-picker-cols">
-      <!-- Colonnes générées par JS -->
       <div class="picker-col" id="picker-days"></div>
       <div class="picker-col" id="picker-months"></div>
       <div class="picker-col" id="picker-years"></div>
