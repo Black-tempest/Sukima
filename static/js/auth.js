@@ -2,6 +2,50 @@ let currentVerifId = null;
 let calculatedAge = 0;
 let isPhoneMode = false;
 
+const countriesData = [
+    { iso: "ML", name: "Mali", code: "+223" },
+    { iso: "FR", name: "France", code: "+33" },
+    { iso: "CI", name: "Côte d'Ivoire", code: "+225" },
+    { iso: "SN", name: "Sénégal", code: "+221" },
+    { iso: "BF", name: "Burkina Faso", code: "+226" },
+    { iso: "NE", name: "Niger", code: "+227" },
+    { iso: "TG", name: "Togo", code: "+228" },
+    { iso: "BJ", name: "Bénin", code: "+229" },
+    { iso: "CM", name: "Cameroun", code: "+237" },
+    { iso: "MA", name: "Maroc", code: "+212" },
+    { iso: "DZ", name: "Algérie", code: "+213" },
+    { iso: "TN", name: "Tunisie", code: "+216" },
+    { iso: "BE", name: "Belgique", code: "+32" },
+    { iso: "CH", name: "Suisse", code: "+41" },
+    { iso: "CA", name: "Canada", code: "+1" },
+    { iso: "US", name: "États-Unis", code: "+1" },
+    { iso: "GB", name: "Royaume-Uni", code: "+44" },
+    { iso: "DE", name: "Allemagne", code: "+49" },
+    { iso: "ES", name: "Espagne", code: "+34" },
+    { iso: "IT", name: "Italie", code: "+39" },
+    { iso: "PT", name: "Portugal", code: "+351" },
+    { iso: "BR", name: "Brésil", code: "+55" },
+    { iso: "CN", name: "Chine", code: "+86" },
+    { iso: "JP", name: "Japon", code: "+81" },
+    { iso: "IN", name: "Inde", code: "+91" },
+    { iso: "AU", name: "Australie", code: "+61" }
+];
+
+function initCountrySelect() {
+    const select = document.getElementById('country-code');
+    if (!select) return;
+    
+    countriesData.sort((a, b) => a.name.localeCompare(b.name));
+
+    countriesData.forEach(country => {
+        const flagEmoji = String.fromCodePoint(...[...country.iso].map(c => 127397 + c.charCodeAt(0)));
+        const option = document.createElement('option');
+        option.value = country.code;
+        option.textContent = `${flagEmoji} ${country.code}`;
+        select.appendChild(option);
+    });
+}
+
 function switchTab(type) {
     document.getElementById('auth-error').classList.add('hidden');
     document.getElementById('register-step-1').classList.remove('hidden');
@@ -25,7 +69,6 @@ function switchTab(type) {
     }
 }
 
-// L'OEIL QUI SE BARRE
 function togglePassword(btn) {
     const input = btn.parentElement.querySelector('input');
     if (input.type === 'password') {
@@ -45,19 +88,22 @@ function toggleContactMethod(e) {
     const input = document.getElementById('reg-contact');
     const icon = document.getElementById('contact-icon');
     const btn = document.getElementById('toggle-method-btn');
+    const countrySelect = document.getElementById('country-code');
     
     if (isPhoneMode) {
         input.type = 'tel';
-        input.placeholder = 'Numéro de téléphone';
+        input.placeholder = 'Numéro sans indicatif';
         input.value = '';
         icon.innerHTML = '📱';
         btn.textContent = 'Utiliser un email (Gmail)';
+        countrySelect.classList.remove('hidden');
     } else {
         input.type = 'email';
         input.placeholder = 'Email (Gmail)';
         input.value = '';
         icon.innerHTML = '✉️';
         btn.textContent = 'Utiliser un numéro de téléphone (Telegram)';
+        countrySelect.classList.add('hidden');
     }
 }
 
@@ -183,8 +229,14 @@ async function requestOTP() {
         return;
     }
 
-    const contact = document.getElementById('reg-contact').value.trim();
+    let contact = document.getElementById('reg-contact').value.trim();
     const method = isPhoneMode ? "phone" : "email";
+    
+    if (isPhoneMode) {
+        const countryCode = document.getElementById('country-code').value;
+        contact = countryCode + contact.replace(/\s+/g, '');
+    }
+    
     const errorDiv = document.getElementById('auth-error');
     errorDiv.classList.add('hidden');
     showToast("Génération du code...", "info");
@@ -228,14 +280,22 @@ async function verifyAndRegister() {
         return;
     }
 
+    let contact = document.getElementById('reg-contact').value.trim();
+    const method = isPhoneMode ? "phone" : "email";
+    
+    if (isPhoneMode) {
+        const countryCode = document.getElementById('country-code').value;
+        contact = countryCode + contact.replace(/\s+/g, '');
+    }
+
     try {
         const res = await fetch('/api/auth/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 username: document.getElementById('reg-username').value.trim().toLowerCase(),
-                contact: document.getElementById('reg-contact').value.trim(),
-                method: isPhoneMode ? "phone" : "email",
+                contact: contact,
+                method: method,
                 age: calculatedAge,
                 display_name: document.getElementById('reg-display').value.trim(),
                 password: document.getElementById('reg-password').value,
@@ -263,6 +323,7 @@ async function verifyAndRegister() {
 
 document.addEventListener('DOMContentLoaded', () => {
     initDateSelects();
+    initCountrySelect();
     
     const token = localStorage.getItem('sukima_token');
     if (token && (window.location.pathname === '/login' || window.location.pathname === '/register' || window.location.pathname === '/')) {
