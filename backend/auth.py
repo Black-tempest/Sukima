@@ -2,7 +2,7 @@ import time
 import os
 import secrets
 from flask import Blueprint, request, jsonify
-from database import get_user_by_login, get_user_by_username, get_user_by_email, get_user_by_phone, create_user, create_session, delete_expired_sessions, get_user_by_id, save_verification, get_verification, delete_verification
+from database import get_user_by_login, get_user_by_username, get_user_by_email, get_user_by_phone, create_user, create_session, delete_expired_sessions, get_user_by_id, save_verification, get_verification, delete_verification, execute
 from utils import hash_password, verify_password, generate_token, is_valid_username, is_valid_email, is_valid_password, safe_username, log
 from mailer import send_verification_code
 
@@ -42,7 +42,6 @@ def route_request_code():
                 return jsonify({"ok": False, "error": "Erreur d'envoi de l'email"}), 500
             return jsonify({"ok": True, "verif_id": verif_id})
         else:
-            # Mode Téléphone : On renvoie le lien Telegram pour que l'utilisateur reçoive le code
             bot_name = os.environ.get("TELEGRAM_BOT_NAME", "SukimaBot")
             tg_url = f"https://t.me/{bot_name}?start={verif_id}"
             return jsonify({"ok": True, "verif_id": verif_id, "tg_url": tg_url})
@@ -119,5 +118,67 @@ def route_login():
 
         user.pop("password_hash", None)
         return jsonify({"ok": True, "token": token, "user": user})
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)}), 500
+
+# --- NOUVELLES ROUTES POUR MOT DE PASSE OUBLIÉ ---
+
+@auth.route("/api/auth/forgot-password", methods=["POST"])
+def route_forgot_password():
+    try:
+        data = request.get_json(force=True) or {}
+        contact = str(data.get("contact", "")).strip()
+        method = str(data.get("method", "email")).strip()
+
+        if method == "email":
+            user = get_user_by_email(contact.lower())
+        else:
+            user = get_user_by_phone(contact)
+
+        if not user:
+            return jsonify({"ok": False, "error": "Aucun compte trouvé avec cet identifiant"}), 404
+
+        code = generate_otp()
+        verif_id = generate_token()
+        save_verification(verif_id, contact, code)
+
+        if method == "email":
+            success = send_verification_code(contact, code)
+            if not success:
+                return jsonify({"ok": False, "error": "Erreur d'envoi de l'email"}), 500
+            return jsonify({"ok": True, "verif_id": verif_id})
+        else:
+            bot_name = os.environ.get("TELEGRAM_BOT_NAME", "SukimaBot")
+            tg_url = f"https://t.me/{bot_name}?start={verif_id}"
+            return jsonify({"ok": True, "verif_id": verif_id, "tg_url": tg_url})
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)}), 500
+
+@auth.route("/api/auth/reset-password", methods=["POST"])
+def route_reset_password():
+    try:
+        data = request.get_json(force=True) or {}
+        contact = str(data.get("contact", "")).strip()
+        method = str(data.get("method", "email")).strip()
+        verif_id = data.get("verif_id")
+        otp_code = data.get("otp_code")
+        new_password = str(data.get("new_password", ""))
+
+        if not is_valid_password(new_password):
+            return jsonify({"ok": False, "error": "Mot de passe trop court"}), 400
+
+        verif = get_verification(verif_id)
+        if not verif or verif["code"] != otp_code or verif["expires_at"] < int(time.time() * 1000):
+            return jsonify({"ok": False, "error": "Code de vérification invalide ou expiré"}), 400
+
+        pwd_hash = hash_password(new_password)
+        
+        if method == "email":
+            execute("UPDATE users SET password_hash = ? WHERE email = ?", (pwd_hash, contact.lower()))
+        else:
+            execute("UPDATE users SET password_hash = ? WHERE phone = ?", (pwd_hash, contact))
+
+        delete_verification(verif_id)
+        return jsonify({"ok": True, "message": "Mot de passe mis à jour avec succès"})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 500
