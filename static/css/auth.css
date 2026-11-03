@@ -41,13 +41,21 @@
 @keyframes textShimmer { 0%, 100% { opacity: 1; text-shadow: 0 0 5px rgba(124, 92, 255, 0.5); } 50% { opacity: 0.8; text-shadow: 0 0 15px rgba(0, 217, 255, 0.8); } }
 @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-5px); } 100% { transform: translateY(0px); } }
 
+/* --- Bouton Pays --- */
 .country-btn { background: transparent; border: none; border-right: 1px solid var(--border); color: var(--text); font-size: 15px; font-weight: 600; padding: 14px 10px 14px 0; margin-right: 10px; cursor: pointer; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
 
+/* --- Bouton Date --- */
 .date-trigger { display: flex; align-items: center; background: var(--bg-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px; width: 100%; box-sizing: border-box; cursor: pointer; transition: border-color 0.3s; }
 .date-trigger:hover { border-color: var(--primary); }
 .date-trigger span { color: var(--text-4); font-size: 15px; margin-left: 10px; flex: 1; text-align: left; font-weight: 500;}
 .date-trigger span.active { color: var(--text); font-weight: 700; }
 
+/* --- Bouton Renvoyer --- */
+.resend-link { font-size: 13px; color: var(--primary); text-decoration: none; font-weight: 600; transition: opacity 0.2s; display: inline-block; }
+.resend-link:hover { text-decoration: underline; }
+.resend-link.disabled { color: var(--text-3); pointer-events: none; opacity: 0.6; }
+
+/* --- MODALES --- */
 .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index: 1000; display: flex; align-items: center; justify-content: center; opacity: 1; transition: opacity 0.3s; }
 .modal-overlay.hidden { display: none; opacity: 0; }
 .modal-content { background: var(--bg-1); width: 90%; max-width: 400px; height: 70vh; border-radius: 20px; display: flex; flex-direction: column; border: 1px solid var(--border); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7); animation: scaleIn 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
@@ -68,6 +76,7 @@
 .country-item .name { flex: 1; color: var(--text); font-size: 15px; font-weight: 500;}
 .country-item .code { color: var(--text-3); font-size: 14px; }
 
+/* --- PICKER DATE --- */
 .date-picker-cols { flex: 1; display: flex; overflow: hidden; position: relative; height: 220px; -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 25%, black 75%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, black 25%, black 75%, transparent 100%); }
 .date-picker-cols::after { content: ''; position: absolute; top: 50%; left: 15px; right: 15px; height: 44px; transform: translateY(-50%); background: rgba(124, 92, 255, 0.12); border-top: 1px solid var(--primary); border-bottom: 1px solid var(--primary); border-radius: 10px; pointer-events: none; z-index: 1; }
 .picker-col { flex: 1; overflow-y: scroll; scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch; text-align: center; position: relative; z-index: 2; }
