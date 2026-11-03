@@ -78,14 +78,18 @@
       </div>
 
       <div id="register-step-2" class="hidden">
-        <p style="text-align: center; font-size: 14px; color: var(--text-2); margin-bottom: 10px;" id="otp-instructions">Un code a été envoyé.</p>
+        <p style="text-align: center; font-size: 14px; color: var(--text-2); margin-bottom: 20px;" id="otp-instructions">Un code a été envoyé.</p>
+        
         <div class="input-group">
           <svg class="input-icon" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
           <input type="text" id="reg-otp" placeholder="Code de vérification" required>
         </div>
-        <div style="text-align: right; margin-top: -10px; margin-bottom: 10px;">
-            <a href="#" id="resend-otp-btn" class="forgot-link" onclick="resendOTP(event)" style="pointer-events: none; opacity: 0.5;">Renvoyer le code (60s)</a>
+        
+        <!-- Le bouton renvoyer bien placé et centré -->
+        <div style="text-align: center; margin-top: 15px; margin-bottom: 15px;">
+            <a href="#" id="resend-otp-btn" class="resend-link disabled" onclick="resendOTP(event)">Renvoyer le code (60s)</a>
         </div>
+
         <button type="button" class="btn-primary" onclick="verifyAndRegister()">Vérifier et créer le compte</button>
         <button type="button" class="btn-google" style="margin-top: 10px;" onclick="switchTab('register')">Annuler</button>
       </div>
@@ -155,7 +159,6 @@
     
     <div style="padding: 20px; flex: 1; display: flex; flex-direction: column; justify-content: center;">
         
-        <!-- Étape 1 : Entrer contact -->
         <div id="forgot-step-1">
             <p style="text-align: center; color: var(--text-2); margin-bottom: 20px; font-size: 14px;">Entre ton email ou ton numéro pour recevoir un code de réinitialisation.</p>
             <div class="input-group" style="margin-bottom: 15px;">
@@ -165,7 +168,6 @@
             <button type="button" class="btn-primary" onclick="requestForgotPassword()">Recevoir le code</button>
         </div>
 
-        <!-- Étape 2 : Entrer code + nouveau mdp -->
         <div id="forgot-step-2" class="hidden">
             <p style="text-align: center; color: var(--text-2); margin-bottom: 20px; font-size: 14px;" id="forgot-instructions">Un code a été envoyé.</p>
             
