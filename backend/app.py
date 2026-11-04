@@ -27,9 +27,10 @@ def page_login():
 def page_register():
     return render_template("auth.html")
 
+# --- C'EST ICI QUE ÇA CHANGE ---
 @app.route("/feed", methods=["GET"])
 def page_feed():
-    return "<h1>Bienvenue sur le Feed !</h1><p>La connexion marche.</p>"
+    return render_template("feed.html")
 
 @app.route("/api/telegram/webhook", methods=["POST"])
 def telegram_webhook():
@@ -45,7 +46,6 @@ def telegram_webhook():
             phone_digits = re.sub(r'\D', '', phone)
             phone_suffix = phone_digits[-8:]
             
-            # --- MODIFICATION ICI : ON PREND LE PLUS RÉCENT ---
             query = """
                 SELECT * FROM pending_verifications 
                 WHERE REPLACE(REPLACE(REPLACE(contact, ' ', ''), '+', ''), '-', '') LIKE ?
