@@ -1,8 +1,3 @@
-/* Ajout d'une fluidité globale au défilement */
-html {
-    scroll-behavior: smooth;
-}
-
 .feed-layout {
     display: flex;
     flex-direction: column;
@@ -37,7 +32,7 @@ html {
 .icon-btn { background: transparent; border: none; cursor: pointer; padding: 8px; border-radius: 50%; }
 .icon-btn svg { width: 24px; height: 24px; fill: #fff; }
 
-/* --- CONTENU DU FEED (Plus malléable) --- */
+/* --- CONTENU DU FEED --- */
 .feed-content {
     flex: 1;
     overflow-y: auto;
@@ -51,7 +46,7 @@ html {
     align-items: center;
     gap: 15px;
     background: #ffffff;
-    border-radius: 24px; /* Plus arrondi pour la douceur */
+    border-radius: 24px;
     padding: 15px 20px;
     margin-bottom: 20px;
     cursor: pointer;
@@ -136,7 +131,7 @@ html {
 .reaction-emoji { font-size: 24px; cursor: pointer; padding: 4px; transition: transform 0.2s; }
 .reaction-emoji:hover { transform: scale(1.3) translateY(-3px); }
 
-/* --- LE NOUVEAU DOCK "AUTHENTIQUE" (Glassmorphism Sombre) --- */
+/* --- LE NOUVEAU DOCK "AUTHENTIQUE" (Verre Fumé + Fix Android) --- */
 .nav-container { 
     position: fixed; bottom: 20px; left: 0; width: 100%; 
     display: flex; justify-content: center; z-index: 100; 
@@ -147,16 +142,22 @@ html {
 .bottom-nav {
     display: flex; justify-content: space-around; align-items: center;
     
-    /* Verre fumé translucide (contraste parfait avec le blanc) */
-    background: rgba(13, 13, 24, 0.65); 
-    backdrop-filter: blur(25px) saturate(200%);
-    -webkit-backdrop-filter: blur(25px) saturate(200%);
+    /* On baisse l'opacité à 35% pour voir à travers */
+    background: rgba(13, 13, 24, 0.35); 
     
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    /* Flou très fort pour l'effet verre */
+    backdrop-filter: blur(35px) saturate(200%);
+    -webkit-backdrop-filter: blur(35px) saturate(200%);
+    
+    border: 1px solid rgba(255, 255, 255, 0.15);
     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     
     width: 92%; max-width: 400px; height: 64px; border-radius: 22px; 
     pointer-events: auto; padding: 0 10px;
+    
+    /* 🚨 LE FIX POUR ANDROID : Force le GPU à calculer le flou */
+    will-change: backdrop-filter, transform;
+    transform: translateZ(0);
 }
 
 .nav-item { 
@@ -167,16 +168,14 @@ html {
 .nav-item:active { transform: scale(0.85); }
 .nav-item svg { width: 24px; height: 24px; fill: #a0a0b0; transition: all 0.3s ease; }
 
-/* L'icône active brille en cyan */
 .nav-item.active svg { 
     fill: #00d9ff; 
     filter: drop-shadow(0 0 8px rgba(0, 217, 255, 0.6));
 }
 
-/* Le bouton central : Développe le côté "Tech" */
 .create-btn {
     background: linear-gradient(135deg, #7c5cff, #00d9ff); 
-    border-radius: 16px; /* Carré arrondi (différent des autres apps) */
+    border-radius: 16px; 
     width: 46px; height: 46px;
     box-shadow: 0 5px 20px rgba(124, 92, 255, 0.4); margin: 0 5px; 
     transition: transform 0.2s, box-shadow 0.2s;
