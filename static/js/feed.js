@@ -86,22 +86,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const navContainer = document.querySelector('.nav-container');
     let lastScrollTop = 0;
 
+        // --- GESTION DU SCROLL (TOPBAR & BOTTOM NAV) ---
+    const feed = document.getElementById('main-feed');
+    const topbar = document.getElementById('main-topbar');
+    const navContainer = document.querySelector('.nav-container');
+    let lastScrollTop = 0;
+
     feed.addEventListener('scroll', () => {
         let scrollTop = feed.scrollTop;
         
-        // Topbar
-        if (scrollTop > lastScrollTop && scrollTop > 50) {
+        // Ajout d'un délai (debounce) pour éviter que ça clignote
+        if (scrollTop > lastScrollTop + 10 && scrollTop > 60) {
             topbar.classList.add('scrolled');
-            navContainer.classList.add('hidden-nav'); // Cache la barre en bas
-        } else {
+            navContainer.classList.add('hidden-nav');
+        } else if (scrollTop < lastScrollTop - 10 || scrollTop <= 60) {
             topbar.classList.remove('scrolled');
-            navContainer.classList.remove('hidden-nav'); // Montre la barre en bas
+            navContainer.classList.remove('hidden-nav');
         }
         
-        // Si on tape sur l'écran, on remontre la nav
         lastScrollTop = scrollTop;
     });
 
+    // Dès qu'on touche l'écran, on fait revenir la nav
     feed.addEventListener('touchstart', () => {
         navContainer.classList.remove('hidden-nav');
     });
