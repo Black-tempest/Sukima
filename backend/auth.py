@@ -1,7 +1,9 @@
 import time
 import os
+import json
 import secrets
-from flask import Blueprint, request, jsonify
+import requests
+from flask import Blueprint, request, jsonify, make_response
 from database import get_user_by_login, get_user_by_username, get_user_by_email, get_user_by_phone, create_user, create_session, delete_expired_sessions, get_user_by_id, save_verification, get_verification, delete_verification, execute
 from utils import hash_password, verify_password, generate_token, is_valid_username, is_valid_email, is_valid_password, safe_username, log
 from mailer import send_verification_code
@@ -121,8 +123,6 @@ def route_login():
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 500
 
-# --- NOUVELLES ROUTES POUR MOT DE PASSE OUBLIÉ ---
-
 @auth.route("/api/auth/forgot-password", methods=["POST"])
 def route_forgot_password():
     try:
@@ -182,3 +182,96 @@ def route_reset_password():
         return jsonify({"ok": True, "message": "Mot de passe mis à jour avec succès"})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 500
+
+# --- NOUVELLES ROUTES GOOGLE ---
+
+@auth.route("/api/auth/google/login", methods=["GET"])
+def route_google_login():
+    client_id = os.environ.get("GOOGLE_CLIENT_ID")
+    redirect_uri = "https://sukima-pc1t.onrender.com/api/auth/google/callback"
+    
+    if not client_id:
+        return jsonify({"ok": False, "error": "Google Client ID manquant"}), 500
+
+    params = {
+        "client_id": client_id,
+        "redirect_uri": redirect_uri,
+        "response_type": "code",
+        "scope": "openid email profile",
+        "access_type": "offline",
+        "prompt": "select_account"
+    }
+    url = "https://accounts.google.com/o/oauth2/v2/auth?" + "&".join([f"{k}={v}" for k, v in params.items()])
+    return jsonify({"ok": True, "url": url})
+
+@auth.route("/api/auth/google/callback", methods=["GET"])
+def route_google_callback():
+    code = request.args.get("code")
+    if not code:
+        return "Erreur : Code Google manquant", 400
+
+    client_id = os.environ.get("GOOGLE_CLIENT_ID")
+    client_secret = os.environ.get("GOOGLE_CLIENT_SECRET")
+    redirect_uri = "https://sukima-pc1t.onrender.com/api/auth/google/callback"
+
+    token_url = "https://oauth2.googleapis.com/token"
+    data = {
+        "code": code,
+        "client_id": client_id,
+        "client_secret": client_secret,
+        "redirect_uri": redirect_uri,
+        "grant_type": "authorization_code"
+    }
+    res = requests.post(token_url, data=data).json()
+
+    if "access_token" not in res:
+        return f"Erreur d'authentification Google: {res}", 400
+
+    userinfo_url = "https://www.googleapis.com/oauth2/v2/userinfo"
+    headers = {"Authorization": f"Bearer {res['access_token']}"}
+    user_info = requests.get(userinfo_url, headers=headers).json()
+
+    email = user_info.get("email")
+    display_name = user_info.get("name", "Utilisateur Google")
+
+    if not email:
+        return "Erreur : Impossible de récupérer l'email", 400
+
+    user = get_user_by_email(email)
+    
+    if not user:
+        base_username = safe_username(email.split('@')[0])
+        username = base_username
+        while get_user_by_username(username):
+            username = base_username + str(secrets.randbelow(9999))
+        
+        pwd_hash = hash_password(generate_token())
+        user_id = create_user(username, email, None, 18, pwd_hash, display_name)
+        user = get_user_by_id(user_id)
+
+    token = generate_token()
+    expires_at = int(time.time() * 1000) + SESSION_DURATION_MS
+    create_session(token, user["id"], expires_at)
+    delete_expired_sessions()
+
+    user.pop("password_hash", None)
+
+    # Injection propre des données
+    user_json = json.dumps(user)
+
+    html = f"""
+    <html>
+    <body style="background-color: #08080f; color: #fff; font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh;">
+        <div style="text-align: center;">
+            <h2>Connexion réussie !</h2>
+            <p>Redirection vers Sukima...</p>
+        </div>
+        <script>
+            localStorage.setItem('sukima_token', '{token}');
+            localStorage.setItem('sukima_user', '{user_json}');
+            window.location.href = '/feed';
+        </script>
+    </body>
+    </html>
+    """
+    return make_response(html)
