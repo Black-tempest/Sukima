@@ -129,13 +129,13 @@ body:before {
 .reaction-emoji:hover { transform: scale(1.3); }
 
 /* =========================================
-   BOTTOM NAV (Compacte mais haute, avec textes)
+   BOTTOM NAV (Le look "Void Tech Icons")
    ========================================= */
 .nexus-bottom {
  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
  width: max-content; 
  padding: 0 20px;
- height: 72px; /* Hauteur rétablie */
+ height: 72px; 
  background: rgba(17,21,33,0.85);
  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
  border: 1px solid rgba(255,255,255,0.1); border-radius: 22px;
@@ -146,38 +146,49 @@ body:before {
 
 .nexus-bottom a {
  color: #737d94; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
- transition: .2s; gap: 4px;
+ transition: all 0.3s ease; gap: 4px;
 }
 
-/* Le style unifié de TOUTES les icônes (traits fins) */
+/* On passe le trait de 1.5 à 1.8 pour que ça fasse plus "bold" et premium */
 .nexus-bottom a svg {
  width: 22px; height: 22px;
- stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+ stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+ transition: all 0.3s ease;
 }
 
-/* Le texte sous les icônes */
 .nexus-bottom a span {
  font-size: 9px;
- font-weight: 500;
+ font-weight: 600;
  letter-spacing: 0.5px;
+ transition: all 0.3s ease;
 }
 
-.nexus-bottom a.active { color: var(--blue); }
+/* L'EFFET "PREMIUM" : Halo lumineux + Flottement */
+.nexus-bottom a.active { 
+ color: var(--blue); 
+ transform: translateY(-2px); 
+}
+
+.nexus-bottom a.active svg {
+ filter: drop-shadow(0 0 6px rgba(132, 149, 255, 0.6));
+ stroke-width: 2;
+}
+
 .nexus-bottom a:hover { color: #aab7ff; }
 
-/* Le bouton central (Lien au milieu) */
+/* Le bouton central */
 .center-link { display: flex; align-items: center; justify-content: center; }
 
 .nexus-bottom .message {
- width: 42px; height: 42px; border-radius: 14px;
+ width: 44px; height: 44px; border-radius: 14px;
  display: grid; place-items: center;
  background: linear-gradient(145deg, #91a4ff, #5369d6);
  color: white; box-shadow: 0 4px 15px rgba(96, 124, 255, 0.4); font-size: 20px;
- transition: transform 0.2s;
+ transition: transform 0.2s, box-shadow 0.2s;
 }
 .nexus-bottom .message:active { transform: scale(0.9); }
+.nexus-bottom .message:hover { box-shadow: 0 6px 20px rgba(96, 124, 255, 0.6); }
 
-/* On force l'icône du bouton central à être remplie et blanche */
 .nexus-bottom .message svg {
  fill: #fff; stroke: none; width: 20px; height: 20px;
  }
