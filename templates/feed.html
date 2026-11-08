@@ -34,7 +34,7 @@
     <div style="text-align:center; color:#858ca0; padding:20px;">Chargement...</div>
   </div>
 
-  <!-- BOTTOM NAV COMPACTE (Void Tech Icons) -->
+  <!-- BOTTOM NAV (100% NEXUS) -->
   <nav class="nexus-bottom">
     <!-- 1. Accueil -->
     <a href="#home" class="active" onclick="showToast('Accueil', 'info')">
@@ -42,26 +42,27 @@
       <span>Accueil</span>
     </a>
     
-    <!-- 2. Explorer (Boussole stylisée) -->
+    <!-- 2. Explorer -->
     <a href="#discover" onclick="showToast('Explorer', 'info')">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
       <span>Explorer</span>
     </a>
     
-    <!-- 3. Bouton central (Messages) -->
-    <a href="#messages" class="center-link">
-      <div class="message">
+    <!-- 3. Bouton central (Message / Créer) -->
+    <a href="#messages" class="center-link" onclick="showToast('Messages', 'info')">
+      <div class="center-icon">
         <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       </div>
+      <span>Messages</span>
     </a>
     
-    <!-- 4. Notifications (Cloche avec ondes) -->
+    <!-- 4. Notifications -->
     <a href="#notifications" onclick="showToast('Notifications', 'info')">
       <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
       <span>Notifs</span>
     </a>
     
-    <!-- 5. Profil (Avatar Tech) -->
+    <!-- 5. Profil -->
     <a href="#profile" onclick="showToast('Profil & Paramètres', 'info')">
       <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       <span>Profil</span>
