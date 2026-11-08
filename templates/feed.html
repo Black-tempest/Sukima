@@ -8,16 +8,15 @@
 {% block content %}
 <div class="nexus-layout">
   
-  <!-- HEADER -->
+  <!-- HEADER (Sans la cloche, juste l'avatar) -->
   <header class="nexus-header">
     <div class="nexus-brand">Suki<span>ma</span></div>
     <div class="nexus-header-right">
-      <div class="nexus-bell" onclick="showToast('Notifications bientôt', 'info')">♧</div>
       <div class="nexus-avatar" id="user-avatar-top">A</div>
     </div>
   </header>
 
-  <!-- HERO (Optionnel, donne le ton) -->
+  <!-- HERO -->
   <section class="nexus-hero">
     <div class="nexus-hero-label">VOID STUDIO — CONNECTED</div>
     <h1>Ton espace.<br><span>Infini</span> connections.</h1>
@@ -35,26 +34,31 @@
     <div style="text-align:center; color:#858ca0; padding:20px;">Chargement...</div>
   </div>
 
-  <!-- BOTTOM NAV (Exactement le tien) -->
+  <!-- BOTTOM NAV COMPACTE -->
   <nav class="nexus-bottom">
-    <a href="#home" class="active">
+    <!-- 1. Accueil -->
+    <a href="#home" class="active" onclick="showToast('Accueil', 'info')">
       ◈
-      <small>Home</small>
     </a>
-    <a href="#discover">
+    
+    <!-- 2. Recherche -->
+    <a href="#discover" onclick="showToast('Explorer', 'info')">
       ◎
-      <small>Explore</small>
     </a>
+    
+    <!-- 3. Bouton central (Messages) -->
     <a href="#messages">
       <div class="message">✉</div>
     </a>
-    <a href="#activity">
-      ◷
-      <small>Activity</small>
+    
+    <!-- 4. Notifications (Ex-Activity) -->
+    <a href="#notifications" onclick="showToast('Notifications', 'info')">
+      <svg viewBox="0 0 24 24" style="width:22px; height:22px; fill:currentColor;"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/></svg>
     </a>
-    <a href="#profile">
+    
+    <!-- 5. Profil & Paramètres -->
+    <a href="#profile" onclick="showToast('Profil & Paramètres', 'info')">
       ◉
-      <small>Profile</small>
     </a>
   </nav>
 
