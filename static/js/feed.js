@@ -1,40 +1,26 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // On met juste l'initiale de l'utilisateur
-    const initial = 'A'; // En dur pour la maquette
     const avatarFeed = document.getElementById('user-avatar-feed');
-    if (avatarFeed) avatarFeed.textContent = initial;
+    if (avatarFeed) avatarFeed.textContent = 'A';
 
-    // On injecte de faux posts pour la maquette
     const container = document.getElementById('posts-container');
     container.innerHTML = '';
 
     const fakePosts = [
         {
-            id: 1,
-            name: "Void Studio",
-            handle: "@voidstudio",
-            time: "Il y a 2 min",
+            id: 1, name: "Void Studio", handle: "@voidstudio", time: "2 min",
             content: "Bienvenue sur Sukima ! Le réseau social de nouvelle génération est en cours de construction. 🚀",
-            reactions: ["❤️", "🔥", "👍"],
-            reactCount: 42
+            reactions: ["❤️", "🔥", "👍"], reactCount: 42
         },
         {
-            id: 2,
-            name: "Adam",
-            handle: "@adam_dev",
-            time: "Il y a 1 h",
+            id: 2, name: "Adam", handle: "@adam_dev", time: "1 h",
             content: "Le nouveau design du feed est incroyable ! J'adore le thème clair avec les cartes NEXUS. ✨",
-            reactions: ["😂", "❤️", "😮"],
-            reactCount: 128
+            reactions: ["😂", "❤️", "😮"], reactCount: 128
         }
     ];
 
     fakePosts.forEach((post, index) => {
-        // Génération des emojis de réaction
         let reactsHTML = '';
-        post.reactions.forEach(emoji => {
-            reactsHTML += `<span>${emoji}</span>`;
-        });
+        post.reactions.forEach(emoji => { reactsHTML += `<span>${emoji}</span>`; });
 
         const postHTML = `
             <div class="post-card" style="animation-delay: ${index * 0.1}s;">
@@ -59,9 +45,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         </button>
                     </div>
                     
-                    <div class="reactions-group" style="background:#F2F2F7; padding:5px 10px; border-radius:12px; display:flex; gap:4px; align-items:center;">
+                    <div class="reactions-group">
                         ${reactsHTML}
-                        <span style="font-size:12px; color:var(--muted); margin-left:4px;">${post.reactCount}</span>
+                        <span class="count">${post.reactCount}</span>
                     </div>
                 </div>
             </div>
