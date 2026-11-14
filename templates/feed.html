@@ -8,45 +8,43 @@
 {% block content %}
 <div class="nexus-layout">
   
-  <!-- HEADER (Juste le logo, plus d'avatar en haut) -->
+  <!-- HEADER (Typo forte NEXUS) -->
   <header class="nexus-header">
     <div class="nexus-brand">Suki<span>ma</span></div>
   </header>
 
-  <!-- VOID STORIES (Cartes verticales) -->
+  <!-- VOID STORIES (Cartes verticales dégradées) -->
   <section class="void-stories">
-    <!-- Story "Créer" -->
     <div class="story-card create-story" onclick="showToast('Création de story bientôt', 'info')">
       <div class="story-add">+</div>
       <span>Ta story</span>
     </div>
-    <!-- Fausses stories pour le design -->
-    <div class="story-card" style="background: linear-gradient(45deg, #7c5cff, #ff5c8a);">
+    <div class="story-card" style="background: linear-gradient(140deg, #7c5cff, #ff5c8a);">
       <div class="story-avatar">A</div>
       <span>Adam</span>
     </div>
-    <div class="story-card" style="background: linear-gradient(45deg, #00d9ff, #0059ff);">
+    <div class="story-card" style="background: linear-gradient(140deg, #00d9ff, #0059ff);">
       <div class="story-avatar">V</div>
       <span>Void</span>
     </div>
-    <div class="story-card" style="background: linear-gradient(45deg, #ff9a9e, #fecfef);">
+    <div class="story-card" style="background: linear-gradient(140deg, #ff9a9e, #fecfef);">
       <div class="story-avatar" style="color:#333;">L</div>
       <span>Lina</span>
     </div>
   </section>
 
-  <!-- CREATE POST PROMPT (La modale s'ouvrira plus tard) -->
+  <!-- CREATE POST PROMPT (Style Terminal/Input) -->
   <div class="nexus-create-prompt" onclick="showToast('Création de post bientôt', 'info')">
     <div class="nexus-avatar-small" id="user-avatar-feed">A</div>
     <div class="nexus-prompt-text">Quoi de neuf ?</div>
   </div>
 
-  <!-- POSTS CONTAINER (Rempli par le JS avec de faux posts) -->
+  <!-- POSTS CONTAINER -->
   <div id="posts-container">
     <div style="text-align:center; color:#8E8E93; padding:20px;">Chargement...</div>
   </div>
 
-  <!-- BOTTOM NAV (5 onglets, Messages au centre) -->
+  <!-- BOTTOM NAV (Floating Glass Light) -->
   <nav class="nexus-bottom">
     <a href="#home" class="active" onclick="showToast('Accueil', 'info')">
       <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -57,7 +55,7 @@
       <span>Explorer</span>
     </a>
     
-    <!-- CENTRE : MESSAGES -->
+    <!-- CENTRE : MESSAGES (Halo Violet) -->
     <a href="#messages" class="center-link" onclick="showToast('Messagerie bientôt disponible', 'info')">
       <div class="center-icon">
         <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
