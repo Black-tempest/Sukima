@@ -1,6 +1,15 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const token = localStorage.getItem('sukima_token');
+    const userStr = localStorage.getItem('sukima_user');
+    // Redirection si pas connecté
+    if (!token || !userStr) { window.location.href = 'index.html'; return; }
+
+    let user = {};
+    try { user = JSON.parse(userStr); } catch(e) {}
+    
+    const initial = user.display_name ? user.display_name.charAt(0).toUpperCase() : 'A';
     const avatarFeed = document.getElementById('user-avatar-feed');
-    if (avatarFeed) avatarFeed.textContent = 'A';
+    if (avatarFeed) avatarFeed.textContent = initial;
 
     const container = document.getElementById('posts-container');
     container.innerHTML = '';
