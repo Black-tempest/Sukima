@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#7c5cff">
+    <title>Connexion — Sukima</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+    <div id="app">
+        <main class="content">
+            <div id="auth-screen" class="screen active">
+              <div class="auth-container">
+                <div class="brand">
+                  <h1>Suki<span class="cn">ま</span></h1>
+                  <p>Le réseau social qui te ressemble.</p>
+                </div>
+
+                <div class="tabs" id="auth-tabs">
+                  <button class="tab active" id="tab-login" onclick="switchTab('login')">Connexion</button>
+                  <button class="tab" id="tab-register" onclick="switchTab('register')">Inscription</button>
+                  <div class="tab-indicator" id="tab-indicator"></div>
+                </div>
+
+                <div id="auth-error" class="auth-error hidden"></div>
+
+                <form id="form-login" class="auth-form active">
+                  <div class="input-group">
+                    <svg class="input-icon" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                    <input type="text" id="login-id" placeholder="Email, téléphone ou @pseudo" required>
+                  </div>
+                  <div class="input-group">
+                    <svg class="input-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg>
+                    <input type="password" id="login-password" placeholder="Mot de passe" required>
+                    <button type="button" class="btn-eye" onclick="togglePassword(this)"><svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg></button>
+                  </div>
+                  <a href="#" class="forgot-link" onclick="event.preventDefault(); openForgotModal();">Mot de passe oublié ?</a>
+                  <button type="submit" class="btn-primary" onclick="handleAuth(event, 'login')">Se connecter <svg viewBox="0 0 24 24" class="btn-icon"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></button>
+                </form>
+
+                <form id="form-register" class="auth-form">
+                  <div id="register-step-1">
+                    <div class="input-group">
+                      <svg class="input-icon" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                      <input type="text" id="reg-username" placeholder="Nom d'utilisateur (@)" required>
+                    </div>
+                    <div class="input-group">
+                      <svg class="input-icon" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                      <input type="text" id="reg-display" placeholder="Nom affiché (ex: Alex)" required>
+                    </div>
+                    <div class="input-group">
+                      <svg class="input-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg>
+                      <input type="password" id="reg-password" placeholder="Mot de passe" required>
+                      <button type="button" class="btn-eye" onclick="togglePassword(this)"><svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg></button>
+                    </div>
+                    <div class="input-group" id="contact-group">
+                      <span class="input-icon" id="contact-icon" style="font-size: 18px;">✉️</span>
+                      <button type="button" id="country-btn" class="country-btn hidden" onclick="openCountryModal()">
+                        <span id="selected-flag">🌐</span> <span id="selected-code">Choisir</span>
+                      </button>
+                      <input type="email" id="reg-contact" placeholder="Email (Gmail)" required>
+                    </div>
+                    <a href="#" id="toggle-method-btn" class="toggle-contact" onclick="toggleContactMethod(event)">Utiliser un numéro de téléphone (Telegram)</a>
+                    <button type="button" class="btn-primary" onclick="goToStep2()">Continuer <svg viewBox="0 0 24 24" class="btn-icon"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></button>
+                  </div>
+
+                  <div id="register-step-1-5" class="hidden">
+                    <h3 style="text-align: center; margin-bottom: 20px; font-size: 18px; color: var(--text);">Quelle est ta date de naissance ?</h3>
+                    <button type="button" id="date-btn" class="date-trigger" onclick="openDateModal()">
+                      <svg class="input-icon" viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
+                      <span id="date-display">Sélectionner ta date de naissance</span>
+                    </button>
+                    <div id="age-display" class="age-display hidden"></div>
+                    <button type="button" class="btn-primary" onclick="requestOTP()">Continuer <svg viewBox="0 0 24 24" class="btn-icon"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></button>
+                    <button type="button" class="btn-google" style="margin-top: 10px;" onclick="switchTab('register')">Retour</button>
+                  </div>
+
+                  <div id="register-step-2" class="hidden">
+                    <p style="text-align: center; font-size: 14px; color: var(--text-2); margin-bottom: 20px;" id="otp-instructions">Un code a été envoyé.</p>
+                    <div class="input-group">
+                      <svg class="input-icon" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                      <input type="text" id="reg-otp" placeholder="Code de vérification" required>
+                    </div>
+                    <div style="text-align: center; margin-top: 15px; margin-bottom: 15px;">
+                        <a href="#" id="resend-otp-btn" class="resend-link disabled" onclick="resendOTP(event)">Renvoyer le code (60s)</a>
+                    </div>
+                    <button type="button" class="btn-primary" onclick="verifyAndRegister()">Vérifier et créer le compte</button>
+                    <button type="button" class="btn-google" style="margin-top: 10px;" onclick="switchTab('register')">Annuler</button>
+                  </div>
+                </form>
+
+                <div id="google-section">
+                    <div class="divider"><span>ou</span></div>
+                    <button class="btn-google" onclick="handleGoogleLogin()">
+                      <svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                      Continuer avec Google
+                    </button>
+                </div>
+              </div>
+              
+              <div class="studio-footer">
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <svg class="studio-logo" viewBox="0 0 24 24"><defs><linearGradient id="voidGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7c5cff" /><stop offset="100%" stop-color="#00d9ff" /></linearGradient></defs><path fill="url(#voidGrad)" d="M12 2 L13.5 10.5 L22 12 L13.5 13.5 L12 22 L10.5 13.5 L2 12 L10.5 10.5 Z" /></svg>
+                  <span style="font-weight: 900; font-size: 14px; letter-spacing: 1px; color: var(--text);">VOID</span>
+                </div>
+                <span style="font-size: 11.5px; color: var(--text-3); margin-top: 4px;">Sukima est une application développée par Void.</span>
+                <span style="font-size: 10px; opacity: 0.5; margin-top: 2px;">© 2026 Void Studio. Tous droits réservés.</span>
+              </div>
+            </div>
+
+            <div id="country-modal" class="modal-overlay hidden">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h3>Choisir un pays</h3>
+                  <button class="modal-close" onclick="closeCountryModal()">✕</button>
+                </div>
+                <div class="modal-search">
+                  <svg viewBox="0 0 24 24" class="search-icon"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                  <input type="text" id="country-search" placeholder="Rechercher un pays..." oninput="filterCountries()">
+                </div>
+                <div class="country-list" id="country-list"></div>
+              </div>
+            </div>
+
+            <div id="date-modal" class="modal-overlay hidden">
+              <div class="modal-content date-modal-content">
+                <div class="modal-header">
+                  <h3>Date de naissance</h3>
+                  <button class="modal-close" onclick="closeDateModal()">✕</button>
+                </div>
+                <div class="date-picker-cols">
+                  <div class="picker-col" id="picker-days"></div>
+                  <div class="picker-col" id="picker-months"></div>
+                  <div class="picker-col" id="picker-years"></div>
+                </div>
+                <div style="padding: 20px;">
+                  <button type="button" class="btn-primary" onclick="confirmDate()">Valider la date</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="forgot-modal" class="modal-overlay hidden">
+              <div class="modal-content" style="height: 60vh;">
+                <div class="modal-header">
+                  <h3>Mot de passe oublié</h3>
+                  <button class="modal-close" onclick="closeForgotModal()">✕</button>
+                </div>
+                <div style="padding: 20px; flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                    <div id="forgot-step-1">
+                        <p style="text-align: center; color: var(--text-2); margin-bottom: 20px; font-size: 14px;">Entre ton email ou ton numéro pour recevoir un code de réinitialisation.</p>
+                        <div class="input-group" style="margin-bottom: 15px;">
+                            <span class="input-icon" style="font-size: 18px;">✉️</span>
+                            <input type="text" id="forgot-contact" placeholder="Email ou Téléphone">
+                        </div>
+                        <button type="button" class="btn-primary" onclick="requestForgotPassword()">Recevoir le code</button>
+                    </div>
+                    <div id="forgot-step-2" class="hidden">
+                        <p style="text-align: center; color: var(--text-2); margin-bottom: 20px; font-size: 14px;" id="forgot-instructions">Un code a été envoyé.</p>
+                        <div class="input-group" style="margin-bottom: 15px;">
+                            <svg class="input-icon" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                            <input type="text" id="forgot-otp" placeholder="Code reçu">
+                        </div>
+                        <div class="input-group" style="margin-bottom: 15px;">
+                            <svg class="input-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg>
+                            <input type="password" id="forgot-new-password" placeholder="Nouveau mot de passe">
+                        </div>
+                        <button type="button" class="btn-primary" onclick="resetPassword()">Réinitialiser</button>
+                    </div>
+                </div>
+              </div>
+            </div>
+
+        </main>
+        <div id="toast-container"></div>
+    </div>
+    
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+  </html>
