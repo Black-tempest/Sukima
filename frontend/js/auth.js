@@ -28,17 +28,32 @@ function renderCountryList(countries) {
 }
 function selectCountry(country) { selectedCountryCode = country.code; document.getElementById('selected-flag').textContent = getFlagEmoji(country.iso); document.getElementById('selected-code').textContent = country.code; closeCountryModal(); }
 
-function openDateModal() { document.getElementById('date-modal').classList.remove('hidden'); initDatePickers(); }
+function openDateModal() {
+    document.getElementById('date-modal').classList.remove('hidden');
+    initDatePickers();
+}
 function closeDateModal() { document.getElementById('date-modal').classList.add('hidden'); }
 
 function initDatePickers() {
-    const daysCol = document.getElementById('picker-days'), monthsCol = document.getElementById('picker-months'), yearsCol = document.getElementById('picker-years');
+    const daysCol = document.getElementById('picker-days');
+    const monthsCol = document.getElementById('picker-months');
+    const yearsCol = document.getElementById('picker-years');
+    
     if (daysCol.children.length > 0) return;
+
     const months = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
     const currentYear = new Date().getFullYear();
-    for (let i = 1; i <= 31; i++) { const div = document.createElement('div'); div.className = 'picker-item'; div.textContent = i; daysCol.appendChild(div); }
-    months.forEach((m) => { const div = document.createElement('div'); div.className = 'picker-item'; div.textContent = m; monthsCol.appendChild(div); });
-    for (let i = currentYear; i >= currentYear - 110; i--) { const div = document.createElement('div'); div.className = 'picker-item'; div.textContent = i; yearsCol.appendChild(div); }
+
+    for (let i = 1; i <= 31; i++) {
+        const div = document.createElement('div'); div.className = 'picker-item'; div.textContent = i; daysCol.appendChild(div);
+    }
+    months.forEach((m) => {
+        const div = document.createElement('div'); div.className = 'picker-item'; div.textContent = m; monthsCol.appendChild(div);
+    });
+    for (let i = currentYear; i >= currentYear - 110; i--) {
+        const div = document.createElement('div'); div.className = 'picker-item'; div.textContent = i; yearsCol.appendChild(div);
+    }
+
     selectedDate = { day: null, month: null, year: null };
     
     function setupColumn(col, type) {
@@ -78,7 +93,7 @@ function confirmDate() {
     if (age < 13) { ageDisplay.innerHTML = "Désolé, tu dois avoir au moins 13 ans."; ageDisplay.style.color = "#ff4d6d"; ageDisplay.style.background = "rgba(255, 77, 109, 0.1)"; ageDisplay.classList.remove('hidden'); calculatedAge = 0; }
     else { ageDisplay.innerHTML = `Âge : <strong>${age} ans</strong>`; ageDisplay.style.color = "#10b981"; ageDisplay.style.background = "rgba(16, 185, 129, 0.1)"; ageDisplay.classList.remove('hidden'); calculatedAge = age; }
     closeDateModal();
-    }
+}
 function switchTab(type) {
     document.getElementById('auth-error').classList.add('hidden'); document.getElementById('register-step-1').classList.remove('hidden'); document.getElementById('register-step-1-5').classList.add('hidden'); document.getElementById('register-step-2').classList.add('hidden'); document.getElementById('google-section').classList.remove('hidden'); document.getElementById('auth-tabs').classList.remove('hidden');
     if (type === 'login') { document.getElementById('tab-login').classList.add('active'); document.getElementById('tab-register').classList.remove('active'); document.getElementById('form-login').classList.add('active'); document.getElementById('form-register').classList.remove('active'); document.getElementById('tab-indicator').style.transform = 'translateX(0)'; }
@@ -96,6 +111,18 @@ function toggleContactMethod(e) {
     const input = document.getElementById('reg-contact'), icon = document.getElementById('contact-icon'), btn = document.getElementById('toggle-method-btn'), countryBtn = document.getElementById('country-btn');
     if (isPhoneMode) { input.type = 'tel'; input.placeholder = 'Ton numéro ici'; input.value = ''; icon.innerHTML = '📱'; btn.textContent = 'Utiliser un email (Gmail)'; countryBtn.classList.remove('hidden'); }
     else { input.type = 'email'; input.placeholder = 'Email (Gmail)'; input.value = ''; icon.innerHTML = '✉️'; btn.textContent = 'Utiliser un numéro de téléphone (Telegram)'; countryBtn.classList.add('hidden'); }
+}
+
+async function handleAuth(event, type) {
+    event.preventDefault(); if (type === 'register') return;
+    const btn = event.target.querySelector('.btn-primary'), originalHTML = btn.innerHTML, errorDiv = document.getElementById('auth-error');
+    errorDiv.classList.add('hidden'); btn.innerHTML = `<span class="spinner">...</span>`; btn.disabled = true;
+    try {
+        const res = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: document.getElementById('login-id').value.trim(), password: document.getElementById('login-password').value }) });
+        const data = await res.json();
+        if (!data.ok) { errorDiv.textContent = data.error || 'Erreur'; errorDiv.classList.remove('hidden'); btn.innerHTML = originalHTML; btn.disabled = false; return; }
+        btn.style.background = '#10b981'; btn.innerHTML = `✓ Succès`; localStorage.setItem('sukima_token', data.token); localStorage.setItem('sukima_user', JSON.stringify(data.user)); setTimeout(() => window.location.href = 'feed.html', 800);
+    } catch (e) { errorDiv.textContent = 'Erreur réseau'; errorDiv.classList.remove('hidden'); btn.innerHTML = originalHTML; btn.disabled = false; }
 }
 
 function goToStep2() {
@@ -134,11 +161,7 @@ function startResendTimer() {
     resendTimer = setInterval(() => {
         timeLeft--;
         btn.textContent = `Renvoyer le code (${timeLeft}s)`;
-        if (timeLeft <= 0) {
-            clearInterval(resendTimer);
-            btn.textContent = `Renvoyer le code`;
-            btn.classList.remove('disabled');
-        }
+        if (timeLeft <= 0) { clearInterval(resendTimer); btn.textContent = `Renvoyer le code`; btn.classList.remove('disabled'); }
     }, 1000);
 }
 
@@ -146,16 +169,12 @@ async function resendOTP(e) {
     e.preventDefault();
     const btn = document.getElementById('resend-otp-btn');
     if (btn.classList.contains('disabled')) return;
-    
     showToast("Envoi en cours...", "info");
     try {
         const res = await fetch('/api/auth/request-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contact: currentContact, method: currentMethod }) });
         const data = await res.json();
-        if (data.ok) {
-            currentVerifId = data.verif_id;
-            showToast("Nouveau code envoyé !", "success");
-            startResendTimer();
-        } else { showToast(data.error, "error"); }
+        if (data.ok) { currentVerifId = data.verif_id; showToast("Nouveau code envoyé !", "success"); startResendTimer(); }
+        else { showToast(data.error, "error"); }
     } catch (e) { showToast("Erreur réseau", "error"); }
 }
 
@@ -166,91 +185,52 @@ async function verifyAndRegister() {
         const res = await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: document.getElementById('reg-username').value.trim().toLowerCase(), contact: currentContact, method: currentMethod, age: calculatedAge, display_name: document.getElementById('reg-display').value.trim(), password: document.getElementById('reg-password').value, verif_id: currentVerifId, otp_code: otp }) });
         const data = await res.json();
         if (!data.ok) { errorDiv.textContent = data.error || 'Erreur'; errorDiv.classList.remove('hidden'); return; }
-        localStorage.setItem('sukima_token', data.token); localStorage.setItem('sukima_user', JSON.stringify(data.user)); window.location.href = '/feed';
+        localStorage.setItem('sukima_token', data.token); localStorage.setItem('sukima_user', JSON.stringify(data.user)); window.location.href = 'feed.html';
     } catch (e) { errorDiv.textContent = 'Erreur réseau'; errorDiv.classList.remove('hidden'); }
 }
 
-async function handleAuth(event, type) {
-    event.preventDefault(); if (type === 'register') return;
-    const btn = event.target.querySelector('.btn-primary'), originalHTML = btn.innerHTML, errorDiv = document.getElementById('auth-error');
-    errorDiv.classList.add('hidden'); btn.innerHTML = `<span class="spinner">...</span>`; btn.disabled = true;
-    try {
-        const res = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: document.getElementById('login-id').value.trim(), password: document.getElementById('login-password').value }) });
-        const data = await res.json();
-        if (!data.ok) { errorDiv.textContent = data.error || 'Erreur'; errorDiv.classList.remove('hidden'); btn.innerHTML = originalHTML; btn.disabled = false; return; }
-        btn.style.background = '#10b981'; btn.innerHTML = `✓ Succès`; localStorage.setItem('sukima_token', data.token); localStorage.setItem('sukima_user', JSON.stringify(data.user)); setTimeout(() => window.location.href = '/feed', 800);
-    } catch (e) { errorDiv.textContent = 'Erreur réseau'; errorDiv.classList.remove('hidden'); btn.innerHTML = originalHTML; btn.disabled = false; }
-}
-
-function openForgotModal() {
-    document.getElementById('forgot-modal').classList.remove('hidden');
-    document.getElementById('forgot-step-1').classList.remove('hidden');
-    document.getElementById('forgot-step-2').classList.add('hidden');
-    document.getElementById('forgot-contact').value = '';
-    document.getElementById('forgot-otp').value = '';
-    document.getElementById('forgot-new-password').value = '';
-}
-
-function closeForgotModal() {
-    document.getElementById('forgot-modal').classList.add('hidden');
-}
+function openForgotModal() { document.getElementById('forgot-modal').classList.remove('hidden'); document.getElementById('forgot-step-1').classList.remove('hidden'); document.getElementById('forgot-step-2').classList.add('hidden'); document.getElementById('forgot-contact').value = ''; document.getElementById('forgot-otp').value = ''; document.getElementById('forgot-new-password').value = ''; }
+function closeForgotModal() { document.getElementById('forgot-modal').classList.add('hidden'); }
 
 async function requestForgotPassword() {
     const contact = document.getElementById('forgot-contact').value.trim();
     if (!contact) { showToast("Entre ton identifiant", "error"); return; }
-    const isEmail = contact.includes('@');
-    forgotMethod = isEmail ? "email" : "phone";
-
+    const isEmail = contact.includes('@'); forgotMethod = isEmail ? "email" : "phone";
     showToast("Génération du code...", "info");
     try {
         const res = await fetch('/api/auth/forgot-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contact: contact, method: forgotMethod }) });
         const data = await res.json();
         if (data.ok) {
-            currentVerifId = data.verif_id;
-            currentContact = contact;
-            document.getElementById('forgot-step-1').classList.add('hidden');
-            document.getElementById('forgot-step-2').classList.remove('hidden');
-            if (forgotMethod === "phone" && data.tg_url) {
-                document.getElementById('forgot-instructions').innerHTML = `Ouvre ce lien pour recevoir ton code sur <b>Telegram</b> :<br><a href="${data.tg_url}" target="_blank" style="color: #229ED9; font-weight: bold;">Ouvrir Telegram</a>`;
-                window.open(data.tg_url, '_blank');
-            } else {
-                document.getElementById('forgot-instructions').innerHTML = `Un code a été envoyé sur <b>${contact}</b> (Gmail).`;
-            }
+            currentVerifId = data.verif_id; currentContact = contact;
+            document.getElementById('forgot-step-1').classList.add('hidden'); document.getElementById('forgot-step-2').classList.remove('hidden');
+            if (forgotMethod === "phone" && data.tg_url) { document.getElementById('forgot-instructions').innerHTML = `Ouvre ce lien pour recevoir ton code sur <b>Telegram</b> :<br><a href="${data.tg_url}" target="_blank" style="color: #229ED9; font-weight: bold;">Ouvrir Telegram</a>`; window.open(data.tg_url, '_blank'); }
+            else { document.getElementById('forgot-instructions').innerHTML = `Un code a été envoyé sur <b>${contact}</b> (Gmail).`; }
         } else { showToast(data.error, "error"); }
     } catch (e) { showToast("Erreur réseau", "error"); }
 }
 
 async function resetPassword() {
-    const otp = document.getElementById('forgot-otp').value.trim();
-    const newPwd = document.getElementById('forgot-new-password').value;
+    const otp = document.getElementById('forgot-otp').value.trim(), newPwd = document.getElementById('forgot-new-password').value;
     if (!otp || !newPwd) { showToast("Remplis tous les champs", "error"); return; }
     showToast("Mise à jour...", "info");
     try {
         const res = await fetch('/api/auth/reset-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contact: currentContact, method: forgotMethod, verif_id: currentVerifId, otp_code: otp, new_password: newPwd }) });
         const data = await res.json();
-        if (data.ok) {
-            showToast("Mot de passe réinitialisé !", "success");
-            closeForgotModal();
-        } else { showToast(data.error, "error"); }
+        if (data.ok) { showToast("Mot de passe réinitialisé !", "success"); closeForgotModal(); }
+        else { showToast(data.error, "error"); }
     } catch (e) { showToast("Erreur réseau", "error"); }
 }
 
 async function handleGoogleLogin() {
     try {
-        const res = await fetch('/api/auth/google/login');
-        const data = await res.json();
-        if (data.ok) {
-            window.location.href = data.url;
-        } else {
-            showToast(data.error, "error");
-        }
-    } catch (e) {
-        showToast("Erreur de connexion à Google", "error");
-    }
+        const res = await fetch('/api/auth/google/login'); const data = await res.json();
+        if (data.ok) { window.location.href = data.url; }
+        else { showToast(data.error, "error"); }
+    } catch (e) { showToast("Erreur de connexion à Google", "error"); }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
     renderCountryList(countriesData);
     const token = localStorage.getItem('sukima_token');
-    if (token && (window.location.pathname === '/login' || window.location.pathname === '/register' || window.location.pathname === '/')) { window.location.href = '/feed'; }
+    if (token && (window.location.pathname === '/login' || window.location.pathname === '/register' || window.location.pathname === '/')) { window.location.href = 'feed.html'; }
 });
