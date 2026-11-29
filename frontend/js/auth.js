@@ -1,4 +1,3 @@
-alert("TEST JS OK");
 let currentVerifId = null;
 let currentContact = "";
 let currentMethod = "email";
@@ -78,7 +77,7 @@ function confirmDate() {
     if (age < 13) { ageDisplay.innerHTML = "Désolé, tu dois avoir au moins 13 ans."; ageDisplay.style.color = "#ff4d6d"; ageDisplay.style.background = "rgba(255, 77, 109, 0.1)"; ageDisplay.classList.remove('hidden'); calculatedAge = 0; }
     else { ageDisplay.innerHTML = `Âge : <strong>${age} ans</strong>`; ageDisplay.style.color = "#10b981"; ageDisplay.style.background = "rgba(16, 185, 129, 0.1)"; ageDisplay.classList.remove('hidden'); calculatedAge = age; }
     closeDateModal();
-      }
+    }
 function switchTab(type) {
     document.getElementById('auth-error').classList.add('hidden'); document.getElementById('register-step-1').classList.remove('hidden'); document.getElementById('register-step-1-5').classList.add('hidden'); document.getElementById('register-step-2').classList.add('hidden'); document.getElementById('google-section').classList.remove('hidden'); document.getElementById('auth-tabs').classList.remove('hidden');
     if (type === 'login') { document.getElementById('tab-login').classList.add('active'); document.getElementById('tab-register').classList.remove('active'); document.getElementById('form-login').classList.add('active'); document.getElementById('form-register').classList.remove('active'); document.getElementById('tab-indicator').style.transform = 'translateX(0)'; }
@@ -100,7 +99,11 @@ function toggleContactMethod(e) {
 
 async function handleAuth(event, type) {
     event.preventDefault(); if (type === 'register') return;
-    const btn = event.target.querySelector('.btn-primary'), originalHTML = btn.innerHTML, errorDiv = document.getElementById('auth-error');
+    // LA CORRECTION EST ICI : on cherche le bouton parent le plus proche
+    const btn = event.target.closest('.btn-primary'); 
+    const originalHTML = btn.innerHTML; 
+    const errorDiv = document.getElementById('auth-error');
+    
     errorDiv.classList.add('hidden'); btn.innerHTML = `<span class="spinner">...</span>`; btn.disabled = true;
     try {
         const res = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: document.getElementById('login-id').value.trim(), password: document.getElementById('login-password').value }) });
