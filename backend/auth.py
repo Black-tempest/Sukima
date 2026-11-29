@@ -183,7 +183,7 @@ def route_reset_password():
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 500
 
-# --- NOUVELLES ROUTES GOOGLE ---
+# --- GOOGLE OAUTH ---
 
 @auth.route("/api/auth/google/login", methods=["GET"])
 def route_google_login():
@@ -255,13 +255,15 @@ def route_google_callback():
     delete_expired_sessions()
 
     user.pop("password_hash", None)
-
-    # Injection propre des données
     user_json = json.dumps(user)
+
+    # --- C'EST ICI QUE TOUT SE JOUE ---
+    # Remplace l'URL par TON vrai lien Vercel (celui de ta capture d'écran)
+    vercel_url = "https://voidsukima.vercel.app/feed.html"
 
     html = f"""
     <html>
-    <body style="background-color: #08080f; color: #fff; font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh;">
+    <body style="background-color: #080a10; color: #fff; font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh;">
         <div style="text-align: center;">
             <h2>Connexion réussie !</h2>
             <p>Redirection vers Sukima...</p>
@@ -269,7 +271,7 @@ def route_google_callback():
         <script>
             localStorage.setItem('sukima_token', '{token}');
             localStorage.setItem('sukima_user', '{user_json}');
-            window.location.href = '/feed';
+            window.location.href = '{vercel_url}';
         </script>
     </body>
     </html>
