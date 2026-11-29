@@ -257,8 +257,7 @@ def route_google_callback():
     user.pop("password_hash", None)
     user_json = json.dumps(user)
 
-    # --- C'EST ICI QUE TOUT SE JOUE ---
-    # Remplace l'URL par TON vrai lien Vercel (celui de ta capture d'écran)
+    # --- REDIRECTION VERS TON LIEN VERCEL ---
     vercel_url = "https://voidsukima.vercel.app/feed.html"
 
     html = f"""
