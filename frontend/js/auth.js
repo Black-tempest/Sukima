@@ -1,3 +1,4 @@
+alert("TEST JS OK");
 let currentVerifId = null;
 let currentContact = "";
 let currentMethod = "email";
