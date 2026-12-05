@@ -185,32 +185,28 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
 .avatar-img-sm { width: 24px; height: 24px; border-radius: 50%; background-size: cover; background-position: center; border: 1px solid var(--ink); }
 
 /* =========================================
-   BOUTON IA FLOTTANT (Le nouveau design !)
+   BOUTON IA FLOTTANT (Nouveau design Étoile)
    ========================================= */
 .ai-float-btn {
     position: fixed;
-    bottom: 105px; /* Remonté pour ne pas toucher la nav */
+    bottom: 105px; 
     right: 20px;
     width: 50px;
     height: 50px;
     border-radius: 50%;
     
-    /* Le style "Papier / Journal" */
     background: var(--card);
     border: 2px solid var(--ink);
-    box-shadow: 3px 3px 0 var(--ink); /* Ombre dure */
+    box-shadow: 3px 3px 0 var(--ink); 
     
     display: grid;
     place-items: center;
     z-index: 90;
     cursor: pointer;
     transition: transform 0.2s, box-shadow 0.2s;
-    
-    /* Animation de flottement doux */
     animation: float-ai 3s ease-in-out infinite;
 }
 
-/* Animation de flottement */
 @keyframes float-ai {
     0% { transform: translateY(0); }
     50% { transform: translateY(-6px); }
@@ -228,13 +224,13 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
     animation: none;
 }
 
-/* Le "S" en couleur Terracotta */
-.ai-float-btn .s-letter {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 28px;
-    font-weight: 800;
-    color: var(--signal); /* La couleur du bouton publier */
-    margin-top: -3px;
+/* Le style de l'étoile SVG */
+.ai-float-btn svg {
+    width: 24px;
+    height: 24px;
+    stroke: var(--signal); /* La couleur terracotta */
+    fill: none;
+    stroke-width: 2.5;
 }
 
 /* --- MODALE IA --- */
@@ -331,7 +327,7 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
     display: grid; place-items: center;
     border: none;
 }
-.ai-send-btn svg { width: 20px; height: 20px; }
+.ai-send-btn svg { width: 20px; height: 20px; stroke: #fff; fill: none; }
 
 /* --- RESPONSIVE DESKTOP --- */
 @media (min-width: 768px) {
