@@ -184,43 +184,38 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
 .create-btn svg { stroke: #fff; width: 24px; height: 24px; }
 .avatar-img-sm { width: 24px; height: 24px; border-radius: 50%; background-size: cover; background-position: center; border: 1px solid var(--ink); }
 
-/* --- BOUTON IA FLOTTANT (Style Néon Sukima) --- */
+/* --- BOUTON IA FLOTTANT (Version Discrète & Premium) --- */
 .ai-float-btn {
     position: fixed;
-    bottom: 95px;
+    bottom: 85px;
     right: 20px;
-    width: 64px;
-    height: 64px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
-    background: #080a10;
-    border: 1.5px solid rgba(124, 92, 255, 0.5);
+    background: var(--ink);
+    border: 2px solid var(--sun);
     display: grid;
     place-items: center;
     z-index: 90;
     cursor: pointer;
-    transition: transform 0.2s;
-    animation: pulse-ai 3s infinite alternate;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
 }
 
-@keyframes pulse-ai {
-    0% { 
-        box-shadow: 0 0 15px rgba(124, 92, 255, 0.4), inset 0 0 10px rgba(0, 217, 255, 0.2); 
-    }
-    100% { 
-        box-shadow: 0 0 30px rgba(0, 217, 255, 0.8), inset 0 0 20px rgba(124, 92, 255, 0.5); 
-    }
+.ai-float-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.3);
 }
 
-.ai-float-btn:active { transform: scale(0.9); animation: none; }
+.ai-float-btn:active { 
+    transform: scale(0.9); 
+}
 
 .ai-float-btn .s-letter {
     font-family: 'Space Grotesk', sans-serif;
-    font-size: 34px;
-    font-weight: 900;
-    background: linear-gradient(135deg, #7c5cff, #00d9ff);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 0 8px rgba(0, 217, 255, 0.8));
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--sun);
     margin-top: -2px;
 }
 
@@ -330,4 +325,4 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
   .post-featured { grid-column: 1 / -1; }
   .bottom-nav { display: none; }
   .ai-float-btn { bottom: 30px; right: 30px; }
-            }
+}
