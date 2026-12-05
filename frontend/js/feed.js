@@ -2,18 +2,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     const token = localStorage.getItem('sukima_token');
     const userStr = localStorage.getItem('sukima_user');
     
-    // Redirection si pas connecté
     if (!token || !userStr) { window.location.href = 'index.html'; return; }
 
     let user = {};
     try { user = JSON.parse(userStr); } catch(e) {}
     
-    // Mettre l'initiale de l'utilisateur dans les avatars
+    // On met l'initiale dans les avatars
     const initial = user.display_name ? user.display_name.charAt(0).toUpperCase() : 'A';
-    // Ici on pourrait remplacer les images par défaut par de vraies photos, mais on garde les initiales pour l'instant
     const avatarComposer = document.querySelector('.composer > .avatar-img');
-    if(avatarComposer) {
-        // Si tu veux mettre la photo de profil plus tard, c'est ici
+    if(avatarComposer && !avatarComposer.style.backgroundImage) {
+        avatarComposer.textContent = initial;
+        avatarComposer.style.display = 'grid';
+        avatarComposer.style.placeItems = 'center';
+        avatarComposer.style.background = 'var(--signal)';
+        avatarComposer.style.color = 'white';
+        avatarComposer.style.fontWeight = 'bold';
     }
 
     const container = document.querySelector('.posts-list');
@@ -27,7 +30,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             const data = await res.json();
             
             if (!data.ok) { 
-                container.innerHTML = '<div style="color:red; padding:20px;">Erreur de chargement</div>'; 
+                // ON AFFICHE L'ERREUR EXACTE ICI
+                container.innerHTML = `<div style="color:var(--signal); padding:20px; font-family:var(--font-serif); font-size:16px; text-align:center;">
+                    Erreur : ${data.error || 'Inconnue'}
+                </div>`; 
                 return; 
             }
 
@@ -39,15 +45,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             container.innerHTML = '';
             
             data.posts.forEach((post, index) => {
-                // Calcul du temps (simplifié)
                 const minutes = Math.floor((Date.now() - post.created_at) / 60000);
                 const timeAgo = minutes < 1 ? "À l'instant" : (minutes < 60 ? `il y a ${minutes} min` : `il y a ${Math.floor(minutes/60)} h`);
 
-                // On met la classe "post-featured" au premier post s'il y en a un
                 const isFeatured = index === 0;
                 const featuredClass = isFeatured ? 'post-featured' : '';
-
-                // Le tag "À LA UNE" n'apparaît que si c'est le post featured
                 const tagHTML = isFeatured ? `<div class="post-tag">À LA UNE</div>` : '';
 
                 const postHTML = `
@@ -83,7 +85,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 container.innerHTML += postHTML;
             });
         } catch (e) {
-            container.innerHTML = '<div style="color:red; padding:20px;">Erreur réseau</div>';
+            container.innerHTML = `<div style="color:var(--signal); padding:20px; text-align:center;">Erreur réseau : ${e.message}</div>`;
         }
     }
 
@@ -93,7 +95,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             const content = textarea.value.trim();
             if (!content) return;
 
-            // On change le texte du bouton pour faire patienter
             const originalText = publishBtn.innerHTML;
             publishBtn.innerHTML = 'Publication...';
             publishBtn.disabled = true;
@@ -110,14 +111,14 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const data = await res.json();
                 
                 if (data.ok) {
-                    textarea.value = ''; // On vide le champ
-                    loadFeed(); // On recharge le feed
-                    showToast('Post publié !', 'success');
+                    textarea.value = ''; 
+                    loadFeed(); 
+                    if (window.showToast) window.showToast('Post publié !', 'success');
                 } else {
-                    showToast(data.error || 'Erreur', 'error');
+                    if (window.showToast) window.showToast(data.error || 'Erreur', 'error');
                 }
             } catch (e) {
-                showToast('Erreur réseau', 'error');
+                if (window.showToast) window.showToast('Erreur réseau', 'error');
             } finally {
                 publishBtn.innerHTML = originalText;
                 publishBtn.disabled = false;
@@ -125,7 +126,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // --- GESTION DES LIKES (Effet visuel uniquement pour l'instant) ---
+    // --- GESTION DES LIKES (Visuel) ---
     container.addEventListener('click', (e) => {
         const likeBtn = e.target.closest('.like-btn');
         if (!likeBtn) return;
@@ -146,6 +147,5 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    // Lancer le chargement au démarrage
     loadFeed();
 });
