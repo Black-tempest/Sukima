@@ -185,7 +185,7 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
 .avatar-img-sm { width: 24px; height: 24px; border-radius: 50%; background-size: cover; background-position: center; border: 1px solid var(--ink); }
 
 /* =========================================
-   BOUTON IA FLOTTANT (Nouveau design Étoile)
+   BOUTON IA FLOTTANT (Void Spark)
    ========================================= */
 .ai-float-btn {
     position: fixed;
@@ -224,11 +224,11 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
     animation: none;
 }
 
-/* Le style de l'étoile SVG */
+/* Le style de l'icône Void Spark */
 .ai-float-btn svg {
     width: 24px;
     height: 24px;
-    stroke: var(--signal); /* La couleur terracotta */
+    stroke: var(--signal); 
     fill: none;
     stroke-width: 2.5;
 }
@@ -340,4 +340,4 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
   .bottom-nav { display: none; }
   
   .ai-float-btn { bottom: 40px; right: 40px; }
-                 }
+         }
