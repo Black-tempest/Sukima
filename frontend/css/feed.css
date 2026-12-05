@@ -184,39 +184,57 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
 .create-btn svg { stroke: #fff; width: 24px; height: 24px; }
 .avatar-img-sm { width: 24px; height: 24px; border-radius: 50%; background-size: cover; background-position: center; border: 1px solid var(--ink); }
 
-/* --- BOUTON IA FLOTTANT (Version Discrète & Premium) --- */
+/* =========================================
+   BOUTON IA FLOTTANT (Le nouveau design !)
+   ========================================= */
 .ai-float-btn {
     position: fixed;
-    bottom: 85px;
+    bottom: 105px; /* Remonté pour ne pas toucher la nav */
     right: 20px;
-    width: 48px;
-    height: 48px;
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
-    background: var(--ink);
-    border: 2px solid var(--sun);
+    
+    /* Le style "Papier / Journal" */
+    background: var(--card);
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink); /* Ombre dure */
+    
     display: grid;
     place-items: center;
     z-index: 90;
     cursor: pointer;
     transition: transform 0.2s, box-shadow 0.2s;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    
+    /* Animation de flottement doux */
+    animation: float-ai 3s ease-in-out infinite;
+}
+
+/* Animation de flottement */
+@keyframes float-ai {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+    100% { transform: translateY(0); }
 }
 
 .ai-float-btn:hover {
-    transform: scale(1.05);
-    box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 4px 4px 0 var(--ink);
 }
 
 .ai-float-btn:active { 
-    transform: scale(0.9); 
+    transform: scale(0.95); 
+    box-shadow: 1px 1px 0 var(--ink);
+    animation: none;
 }
 
+/* Le "S" en couleur Terracotta */
 .ai-float-btn .s-letter {
     font-family: 'Space Grotesk', sans-serif;
-    font-size: 26px;
+    font-size: 28px;
     font-weight: 800;
-    color: var(--sun);
-    margin-top: -2px;
+    color: var(--signal); /* La couleur du bouton publier */
+    margin-top: -3px;
 }
 
 /* --- MODALE IA --- */
@@ -324,5 +342,6 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
   .posts-list { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
   .post-featured { grid-column: 1 / -1; }
   .bottom-nav { display: none; }
-  .ai-float-btn { bottom: 30px; right: 30px; }
-}
+  
+  .ai-float-btn { bottom: 40px; right: 40px; }
+                 }
