@@ -83,6 +83,16 @@ def init():
                 expires_at INTEGER
             )
         """)
+        # LA TABLE POSTS EST ICI
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS posts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                content TEXT NOT NULL,
+                created_at INTEGER,
+                FOREIGN KEY(user_id) REFERENCES users(id)
+            )
+        """)
         _safe_alter(cur, "users", "phone_verified", "INTEGER DEFAULT 0")
         _safe_alter(cur, "users", "age", "INTEGER")
         conn.commit()
@@ -119,22 +129,22 @@ def fetch_one(query, params=()):
         return _row_to_dict(cur, cur.fetchone())
     return _run_with_retry(op)
 
-def get_user_by_id(uid):
-    return fetch_one("SELECT * FROM users WHERE id = ?", (uid,))
+def fetch_all(query, params=()):
+    def op(conn):
+        cur = conn.cursor()
+        cur.execute(query, params)
+        rows = cur.fetchall()
+        return [_row_to_dict(cur, row) for row in rows]
+    return _run_with_retry(op)
 
-def get_user_by_username(username):
-    return fetch_one("SELECT * FROM users WHERE username = ?", (username,))
-
-def get_user_by_email(email):
-    return fetch_one("SELECT * FROM users WHERE email = ?", (email,))
-
-def get_user_by_phone(phone):
-    return fetch_one("SELECT * FROM users WHERE phone = ?", (phone,))
-
+# --- USERS ---
+def get_user_by_id(uid): return fetch_one("SELECT * FROM users WHERE id = ?", (uid,))
+def get_user_by_username(username): return fetch_one("SELECT * FROM users WHERE username = ?", (username,))
+def get_user_by_email(email): return fetch_one("SELECT * FROM users WHERE email = ?", (email,))
+def get_user_by_phone(phone): return fetch_one("SELECT * FROM users WHERE phone = ?", (phone,))
 def get_user_by_login(login_id):
     user = fetch_one("SELECT * FROM users WHERE username = ? OR email = ?", (login_id, login_id))
-    if not user:
-        user = fetch_one("SELECT * FROM users WHERE phone = ?", (login_id,))
+    if not user: user = fetch_one("SELECT * FROM users WHERE phone = ?", (login_id,))
     return user
 
 def create_user(username, email, phone, age, password_hash, display_name):
@@ -144,24 +154,39 @@ def create_user(username, email, phone, age, password_hash, display_name):
     )
     return user_id
 
+def delete_user(user_id):
+    execute("DELETE FROM posts WHERE user_id = ?", (user_id,))
+    execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
+    execute("DELETE FROM users WHERE id = ?", (user_id,))
+
+# --- SESSIONS ---
 def create_session(token, user_id, expires_at):
     execute("INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)", (token, user_id, now_ms(), expires_at))
+def delete_expired_sessions(): execute("DELETE FROM sessions WHERE expires_at < ?", (now_ms(),))
+def get_session(token): return fetch_one("SELECT * FROM sessions WHERE token = ?", (token,))
 
-def delete_expired_sessions():
-    execute("DELETE FROM sessions WHERE expires_at < ?", (now_ms(),))
-
-# --- MODIFICATION ICI ---
+# --- VERIFICATIONS ---
 def save_verification(verif_id, contact, code):
-    # On supprime d'abord toutes les anciennes demandes pour ce numéro
     execute("DELETE FROM pending_verifications WHERE contact = ?", (contact,))
-    # Ensuite on insère le nouveau code
     execute("INSERT INTO pending_verifications (id, contact, code, expires_at) VALUES (?, ?, ?, ?)", (verif_id, contact, code, now_ms() + 600000))
+def get_verification(verif_id): return fetch_one("SELECT * FROM pending_verifications WHERE id = ?", (verif_id,))
+def delete_verification(verif_id): execute("DELETE FROM pending_verifications WHERE id = ?", (verif_id,))
+def update_phone_verification(user_id, phone): execute("UPDATE users SET phone = ?, phone_verified = 1 WHERE id = ?", (phone, user_id))
 
-def get_verification(verif_id):
-    return fetch_one("SELECT * FROM pending_verifications WHERE id = ?", (verif_id,))
+# --- POSTS (C'EST ICI QUE CA MANQUAIT) ---
+def create_post(user_id, content):
+    post_id = execute_last_id(
+        "INSERT INTO posts (user_id, content, created_at) VALUES (?, ?, ?)",
+        (user_id, content, now_ms())
+    )
+    return post_id
 
-def delete_verification(verif_id):
-    execute("DELETE FROM pending_verifications WHERE id = ?", (verif_id,))
-
-def update_phone_verification(user_id, phone):
-    execute("UPDATE users SET phone = ?, phone_verified = 1 WHERE id = ?", (phone, user_id))
+def get_feed(limit=20):
+    query = """
+        SELECT p.id, p.content, p.created_at, u.username, u.display_name, u.avatar 
+        FROM posts p 
+        JOIN users u ON p.user_id = u.id 
+        ORDER BY p.created_at DESC 
+        LIMIT ?
+    """
+    return fetch_all(query, (limit,))
