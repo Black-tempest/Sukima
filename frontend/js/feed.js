@@ -7,7 +7,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     let user = {};
     try { user = JSON.parse(userStr); } catch(e) {}
     
-    // On met l'initiale dans les avatars
     const initial = user.display_name ? user.display_name.charAt(0).toUpperCase() : 'A';
     const avatarComposer = document.querySelector('.composer > .avatar-img');
     if(avatarComposer && !avatarComposer.style.backgroundImage) {
@@ -30,7 +29,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             const data = await res.json();
             
             if (!data.ok) { 
-                // ON AFFICHE L'ERREUR EXACTE ICI
                 container.innerHTML = `<div style="color:var(--signal); padding:20px; font-family:var(--font-serif); font-size:16px; text-align:center;">
                     Erreur : ${data.error || 'Inconnue'}
                 </div>`; 
@@ -149,3 +147,36 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     loadFeed();
 });
+
+// --- LOGIQUE DE L'IA ---
+function openAiModal() {
+    document.getElementById('ai-modal').classList.remove('hidden');
+}
+
+function closeAiModal() {
+    document.getElementById('ai-modal').classList.add('hidden');
+}
+
+function sendAiMessage() {
+    const input = document.getElementById('ai-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const chatArea = document.getElementById('ai-chat-area');
+
+    const userMsg = document.createElement('div');
+    userMsg.className = 'ai-message ai-user';
+    userMsg.textContent = text;
+    chatArea.appendChild(userMsg);
+    input.value = '';
+
+    setTimeout(() => {
+        const botMsg = document.createElement('div');
+        botMsg.className = 'ai-message ai-bot';
+        botMsg.textContent = "Je suis encore en phase d'apprentissage. Bientôt, je pourrai te répondre pour de vrai grâce à Llama ! 🚀";
+        chatArea.appendChild(botMsg);
+        chatArea.scrollTop = chatArea.scrollHeight;
+    }, 800);
+    
+    chatArea.scrollTop = chatArea.scrollHeight;
+        }
