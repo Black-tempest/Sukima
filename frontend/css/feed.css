@@ -78,12 +78,9 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
 .composer textarea { width: 100%; border: none; background: transparent; resize: none; font-family: var(--font-serif); font-size: 16px; color: var(--ink); outline: none; min-height: 24px; margin-top: 5px; }
 .composer textarea::placeholder { color: var(--ink-soft); font-style: italic; }
 .composer-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
-
-/* CORRECTION ICI : On force la taille des SVG dans le composer */
 .composer-tools { display: flex; gap: 12px; align-items: center; }
 .composer-tools button { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
 .composer-tools button svg { width: 18px; height: 18px; stroke: var(--ink-soft); }
-
 .publish-btn { background: var(--paper-deep); color: var(--ink-soft); padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); }
 
 /* --- SWITCHER & POSTS --- */
@@ -93,7 +90,7 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
 .feed-tab.selected::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 3px; background: var(--signal); }
 .tab-badge { background: #e3e8fb; color: #3e4774; font-size: 10px; padding: 1px 5px; border-radius: 10px; margin-left: 4px; }
 
-.posts-list { padding: 0 20px; display: flex; flex-direction: column; gap: 15px; }
+.posts-list { padding: 0 20px; display: flex; flex-direction: column; gap: 15px; margin-bottom: 80px; /* Place pour le bouton */ }
 .post-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; position: relative; }
 .post-featured::before { content: 'À LA UNE'; position: absolute; top: 15px; right: 15px; background: var(--sun); color: var(--ink); font-size: 8px; font-weight: 800; padding: 4px 8px; border-radius: 20px; letter-spacing: 0.5px; }
 .post-header { display: flex; align-items: center; gap: 12px; margin-bottom: 15px; }
@@ -104,6 +101,8 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
 .post-actions { display: flex; align-items: center; gap: 20px; border-top: 1px solid var(--border); padding-top: 15px; }
 .action-btn { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-soft); font-weight: 600; }
 .action-btn svg { width: 18px; height: 18px; stroke: currentColor; }
+
+.load-more { display: block; margin: 20px auto 90px; padding: 10px 20px; background: var(--sun); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 8px; font-size: 13px; font-weight: 800; }
 
 /* --- BOTTOM NAV --- */
 .bottom-nav { position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); width: calc(100% - 30px); max-width: 500px; height: 62px; background: rgba(255, 250, 245, 0.85); backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: 22px; display: flex; justify-content: space-around; align-items: center; z-index: 100; box-shadow: 0 10px 30px rgba(43,29,43,0.1); padding: 0 10px; }
@@ -117,35 +116,43 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
 .avatar-img-sm { width: 24px; height: 24px; border-radius: 50%; background-size: cover; background-position: center; border: 1px solid var(--ink); }
 
 /* =========================================
-   LE BOUTON IA (Remonté et avec Étoile)
+   BOUTON IA FLOTTANT (Le Vrai Bouton)
    ========================================= */
 .ai-float-btn {
     position: fixed;
-    bottom: 95px; /* Remonté pour ne pas toucher la nav */
-    right: 20px;
-    width: 54px;
-    height: 54px;
+    bottom: 95px; /* Remonté pour éviter les onglets */
+    right: 15px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     
-    background: linear-gradient(135deg, #7c5cff, #00d9ff);
+    /* Un violet profond, pas de fluo */
+    background: linear-gradient(135deg, #506ab5, #7c5cff);
     border: 2px solid var(--ink);
-    box-shadow: 0 6px 20px rgba(124, 92, 255, 0.4); 
+    box-shadow: 3px 3px 0 var(--ink); 
     
     display: grid;
     place-items: center;
-    z-index: 90;
+    z-index: 100; /* Au dessus de la nav */
     cursor: pointer;
-    transition: transform 0.2s;
+    transition: transform 0.2s, box-shadow 0.2s;
 }
 
-.ai-float-btn:hover { transform: scale(1.05); }
-.ai-float-btn:active { transform: scale(0.95); }
+.ai-float-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 4px 4px 0 var(--ink);
+}
+
+.ai-float-btn:active { 
+    transform: scale(0.95);
+    box-shadow: 1px 1px 0 var(--ink);
+}
 
 .ai-float-btn svg {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
     stroke: #fff;
-    stroke-width: 2;
+    stroke-width: 2.5;
     fill: none;
 }
 
@@ -268,4 +275,4 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
     .post-featured { grid-column: 1 / -1; }
     .bottom-nav { display: none; }
     .ai-float-btn { bottom: 40px; right: 40px; }
-}
+        }
