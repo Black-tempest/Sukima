@@ -27,7 +27,6 @@
         </header>
 
         <main class="feed-column">
-            <!-- HERO HEADER -->
             <header class="feed-topbar">
                 <div>
                     <span class="eyebrow">ÉDITION Nº 014 · ON SE RACONTE</span>
@@ -39,14 +38,12 @@
                 </div>
             </header>
 
-            <!-- TABS -->
             <div class="mobile-tabs">
                 <button class="tab-active">Fil <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
                 <button>Messages <span class="badge">2</span></button>
                 <button>Découvrir</button>
             </div>
 
-            <!-- STORIES -->
             <section class="stories-section">
                 <div class="section-kicker">
                     <span>LES PETITS MOMENTS</span>
@@ -69,14 +66,9 @@
                         <span class="story-ring story-fresh"><span class="avatar-bg peach">IM</span></span>
                         <span>Inès</span>
                     </button>
-                    <button class="story">
-                        <span class="story-ring"><span class="avatar-bg mint">TG</span></span>
-                        <span>Thomas</span>
-                    </button>
                 </div>
             </section>
 
-            <!-- COMPOSER -->
             <section class="composer">
                 <div class="avatar-img" style="background-image: url('https://i.pravatar.cc/150?u=a042581f4e29026704d');"></div>
                 <div class="composer-body">
@@ -84,43 +76,34 @@
                     <div class="composer-footer">
                         <div class="composer-tools">
                             <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> Photo</button>
-                            <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></button>
-                            <span class="audience"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Tout le monde</span>
                         </div>
                         <button class="publish-btn">Publier <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
                     </div>
                 </div>
             </section>
 
-            <!-- SWITCHER -->
             <div class="feed-switcher">
                 <button class="feed-tab selected">Pour vous</button>
                 <button class="feed-tab">Mes cercles</button>
                 <button class="feed-tab">À suivre <span class="tab-badge">3</span></button>
-                <button class="feed-filter-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></button>
             </div>
 
-            <!-- POSTS -->
-            <div class="posts-list">
-                <!-- Les posts seront injectés ici -->
-            </div>
-
+            <div class="posts-list"></div>
             <button class="load-more">Tu es à jour ✦</button>
         </main>
 
-        <!-- BOUTON IA FLOTTANT -->
+        <!-- BOUTON IA FLOTTANT (Cercle Dégradé Violet/Cyan) -->
         <button class="ai-float-btn" onclick="openAiModal()">
-            <span class="s-letter">S</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
         </button>
 
-        <!-- MODALE IA -->
+        <!-- MODALE IA (Plein écran mobile) -->
         <div id="ai-modal" class="ai-modal-overlay hidden">
             <div class="ai-modal-content">
                 <header class="ai-header">
                     <div class="ai-title">
-                        <span class="brand-mark" style="width:28px;height:28px;border-radius:8px;">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                        </span>
                         <b>Sukima AI</b>
                     </div>
                     <button onclick="closeAiModal()" class="modal-close">✕</button>
@@ -139,7 +122,7 @@
             </div>
         </div>
 
-        <!-- BOTTOM NAV (Mobile) -->
+        <!-- BOTTOM NAV -->
         <nav class="bottom-nav">
             <button class="nav-item active">
                 <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
