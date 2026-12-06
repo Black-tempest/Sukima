@@ -78,6 +78,12 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
 .composer textarea { width: 100%; border: none; background: transparent; resize: none; font-family: var(--font-serif); font-size: 16px; color: var(--ink); outline: none; min-height: 24px; margin-top: 5px; }
 .composer textarea::placeholder { color: var(--ink-soft); font-style: italic; }
 .composer-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+
+/* CORRECTION ICI : On force la taille des SVG dans le composer */
+.composer-tools { display: flex; gap: 12px; align-items: center; }
+.composer-tools button { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.composer-tools button svg { width: 18px; height: 18px; stroke: var(--ink-soft); }
+
 .publish-btn { background: var(--paper-deep); color: var(--ink-soft); padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); }
 
 /* --- SWITCHER & POSTS --- */
@@ -111,20 +117,17 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
 .avatar-img-sm { width: 24px; height: 24px; border-radius: 50%; background-size: cover; background-position: center; border: 1px solid var(--ink); }
 
 /* =========================================
-   LE BOUTON IA (Cercle Dégradé Violet/Cyan)
+   LE BOUTON IA (Remonté et avec Étoile)
    ========================================= */
 .ai-float-btn {
     position: fixed;
-    bottom: 105px; 
+    bottom: 95px; /* Remonté pour ne pas toucher la nav */
     right: 20px;
-    width: 56px;
-    height: 56px;
+    width: 54px;
+    height: 54px;
     border-radius: 50%;
     
-    /* Le dégradé violet vers cyan */
     background: linear-gradient(135deg, #7c5cff, #00d9ff);
-    
-    /* Bordure sombre pour détacher du fond */
     border: 2px solid var(--ink);
     box-shadow: 0 6px 20px rgba(124, 92, 255, 0.4); 
     
@@ -132,30 +135,22 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
     place-items: center;
     z-index: 90;
     cursor: pointer;
-    transition: transform 0.2s, box-shadow 0.2s;
+    transition: transform 0.2s;
 }
 
-.ai-float-btn:hover {
-    transform: scale(1.05);
-    box-shadow: 0 8px 25px rgba(0, 217, 255, 0.6);
-}
+.ai-float-btn:hover { transform: scale(1.05); }
+.ai-float-btn:active { transform: scale(0.95); }
 
-.ai-float-btn:active { 
-    transform: scale(0.95); 
-}
-
-/* L'éclair blanc à l'intérieur */
 .ai-float-btn svg {
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
     stroke: #fff;
-    stroke-width: 2.5;
+    stroke-width: 2;
     fill: none;
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
 }
 
 /* =========================================
-   LA MODALE IA (Plein écran sur mobile)
+   LA MODALE IA (Plein écran)
    ========================================= */
 .ai-modal-overlay {
     position: fixed;
@@ -171,7 +166,7 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
 .ai-modal-content {
     background: var(--card);
     width: 100%;
-    height: 100%; /* 100% de la hauteur sur mobile */
+    height: 100%;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -249,10 +244,10 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
 }
 .ai-send-btn svg { width: 20px; height: 20px; stroke: #fff; fill: none; }
 
-/* --- DESKTOP (Sur PC, on limite la taille) --- */
+/* --- DESKTOP --- */
 @media (min-width: 768px) {
     .ai-modal-overlay {
-        background: rgba(43, 29, 43, 0.6); /* Fond semi-transparent sur PC */
+        background: rgba(43, 29, 43, 0.6);
         backdrop-filter: blur(5px);
     }
     .ai-modal-content {
@@ -273,4 +268,4 @@ svg { stroke-linecap: round; stroke-linejoin: round; }
     .post-featured { grid-column: 1 / -1; }
     .bottom-nav { display: none; }
     .ai-float-btn { bottom: 40px; right: 40px; }
-               }
+                 }
